@@ -59,7 +59,7 @@ export default defineConfig(( ctx ) => {
 
       // rebuildCache: true, // rebuilds Vite/linter/etc cache on startup
 
-      publicPath: '/pv3.1',
+      publicPath: '/p2v4.0',
       // analyze: true,
       defineEnv: {
         BASE_URL: ctx.dev
