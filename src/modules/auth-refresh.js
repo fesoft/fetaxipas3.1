@@ -2,18 +2,20 @@
 //
 // Renovação do access token do app fetaxi (tipo 'fetaxi').
 //
-// A api3 não usa cookies de autenticação para este app: o refresh token vai no
-// corpo e os tokens novos voltam no JSON. Regras adotadas aqui:
+// A apiCli3 não usa cookies de autenticação para este app: o refresh token vai
+// no corpo (`refresh_token`) e os tokens novos voltam no JSON (`token`/
+// `refresh_token`). Regras adotadas aqui:
 //
-// - `rotate: false`: o servidor reutiliza o refresh token. Sem rotação, uma
-//   resposta perdida (rede caindo, aba fechada, PWA suspenso) não revoga o
-//   token antigo — era isso que forçava o login na volta.
+// - O servidor rotaciona o refresh token a cada renovação, então o novo valor
+//   devolvido pela API é sempre gravado.
 // - Somente rejeição explícita do servidor (401/403/419) ou a ausência local
 //   do refresh token encerram a sessão. Falha de rede, timeout e 5xx são
 //   transitórios: mantêm o usuário logado para a próxima tentativa.
 // - Cooldown após falha transitória: com o token expirado e o dispositivo sem
 //   rede, as requisições em andamento não disparam um refresh por chamada.
 // - Single-flight: chamadas concorrentes compartilham a mesma renovação.
+
+import { extrairTokens } from './auth-tokens.js'
 
 /** Tempo máximo de uma renovação (evita request pendurado travar a fila). */
 export const REFRESH_TIMEOUT_MS = 15000
@@ -75,7 +77,7 @@ export const createAuthRefresh = ({
 
     let data
     try {
-      ({ data } = await post({ tipo, refreshToken, rotate: false }))
+      ({ data } = await post({ tipo, refresh_token: refreshToken }))
     } catch (error) {
       if (!isSessionInvalid(error)) {
         lastFailureAt = now()
@@ -83,20 +85,20 @@ export const createAuthRefresh = ({
       throw error
     }
 
-    if (!data || typeof data.accessToken !== 'string' || data.accessToken === '') {
+    const tokens = extrairTokens(data)
+    if (!tokens.accessToken) {
       lastFailureAt = now()
-      throw new Error('Resposta de refresh sem accessToken')
+      throw new Error('Resposta de refresh sem token de acesso')
     }
 
     setTokens({
-      accessToken: data.accessToken,
-      // Com rotate=false o servidor devolve o mesmo token; se uma versão
-      // antiga omitir o campo, preservamos o atual.
-      refreshToken: data.refreshToken || refreshToken
+      accessToken: tokens.accessToken,
+      // Se a API omitir um novo refresh token, preservamos o atual.
+      refreshToken: tokens.refreshToken || refreshToken
     })
     lastFailureAt = 0
 
-    return data.accessToken
+    return tokens.accessToken
   }
 
   /**

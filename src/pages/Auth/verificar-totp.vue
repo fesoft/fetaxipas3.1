@@ -178,6 +178,7 @@
 <script>
 import { defineComponent } from 'vue'
 import { storage } from '@/modules/utils'
+import { extrairTokens } from '@/modules/auth-tokens'
 import { useAuthStore } from '@/stores/auth-store'
 
 export default defineComponent({
@@ -310,10 +311,11 @@ export default defineComponent({
         }
 
 
-        // A api3 devolve os tokens no JSON, em camelCase, para o tipo
-        // 'passageiro' (verify_totp → accessToken/refreshToken). Sem eles a
-        // tela abriria autenticada e cairia no login na primeira requisição.
-        if (!data?.accessToken || !data?.refreshToken) {
+        // A apiCli3 devolve os tokens em snake_case (token/refresh_token);
+        // a api3 usa camelCase (accessToken/refreshToken). Sem eles a tela
+        // abriria autenticada e cairia no login na primeira requisição.
+        const { accessToken, refreshToken } = extrairTokens(data)
+        if (!accessToken || !refreshToken) {
           throw new Error('Resposta de verificação sem tokens de acesso')
         }
 
@@ -322,8 +324,8 @@ export default defineComponent({
         store.user = tempUser
         store.permitions = tempPermitions
         store.menus = tempMenus
-        store.accessToken = data.accessToken
-        store.refreshToken = data.refreshToken
+        store.accessToken = accessToken
+        store.refreshToken = refreshToken
 
         // Limpar dados temporários
         storage.remove('temp_user_data')

@@ -61,16 +61,25 @@ describe('isSessionInvalid', () => {
 })
 
 describe('createAuthRefresh', () => {
-  it('envia rotate=false e grava os novos tokens', async () => {
+  it('envia refresh_token e grava os novos tokens (camelCase)', async () => {
     const { refresh, post, state } = setup()
 
     await expect(refresh.refreshTokens()).resolves.toBe('access-novo')
 
     expect(post).toHaveBeenCalledWith({
       tipo: 'passageiro',
-      refreshToken: 'refresh-1',
-      rotate: false
+      refresh_token: 'refresh-1'
     })
+    expect(state.accessToken).toBe('access-novo')
+    expect(state.refreshToken).toBe('refresh-2')
+  })
+
+  it('aceita a resposta em snake_case da apiCli3', async () => {
+    const { refresh, state } = setup({
+      postImpl: async () => ({ data: { token: 'access-novo', refresh_token: 'refresh-2' } })
+    })
+
+    await expect(refresh.refreshTokens()).resolves.toBe('access-novo')
     expect(state.accessToken).toBe('access-novo')
     expect(state.refreshToken).toBe('refresh-2')
   })
@@ -120,10 +129,10 @@ describe('createAuthRefresh', () => {
     expect(post).not.toHaveBeenCalled()
   })
 
-  it('resposta sem accessToken é transitória', async () => {
+  it('resposta sem token de acesso é transitória', async () => {
     const { refresh, state } = setup({ postImpl: async () => ({ data: { success: true } }) })
 
-    await expect(refresh.refreshTokens()).rejects.toThrow(/sem accessToken/i)
+    await expect(refresh.refreshTokens()).rejects.toThrow(/sem token de acesso/i)
     expect(state.accessToken).toBe('access-antigo')
     expect(refresh.inCooldown()).toBe(true)
   })

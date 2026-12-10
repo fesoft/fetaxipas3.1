@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // Testes de src/pages/Auth/verificar-totp.vue
 //
-// Regressão: a api3 devolve os tokens do verify_totp em camelCase
-// (accessToken/refreshToken). A tela lia data.token/data.refresh_token e
-// abria o app autenticado sem tokens — a primeira requisição caía em 401 e o
-// usuário voltava ao login.
+// Regressão: a apiCli3 devolve os tokens do verify_totp em snake_case
+// (token/refresh_token). Se a tela não os gravar no auth-store, o app abre
+// autenticado sem enviar Authorization — a primeira requisição cai em 401 e o
+// usuário volta ao login.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import VerificarTOTP from '@/pages/Auth/verificar-totp.vue'
@@ -72,13 +72,13 @@ beforeEach(() => {
 })
 
 describe('verificar-totp', () => {
-  it('grava accessToken/refreshToken devolvidos pela api3 e entra no dashboard', async () => {
+  it('grava os tokens devolvidos pela apiCli3 e entra no dashboard', async () => {
     const { wrapper, push } = mountPage()
 
     await wrapper.vm.completarLogin({
       success: true,
-      accessToken: 'acesso-1',
-      refreshToken: 'refresh-1'
+      token: 'acesso-1',
+      refresh_token: 'refresh-1'
     })
 
     expect(storeMock.isAuth).toBe(true)

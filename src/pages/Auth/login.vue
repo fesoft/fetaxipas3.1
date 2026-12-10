@@ -38,6 +38,7 @@
 import { defineComponent, ref } from 'vue'
 import AppInput from '@/components/AppInput.vue'
 import { storage, verificarForcaSenha } from '@/modules/utils'
+import { extrairTokens } from '@/modules/auth-tokens'
 import { mapActions } from 'pinia'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -63,7 +64,7 @@ export default defineComponent({
     voltarLogin() {
       this.$router.push('/auth/loginUser');
     },
-    ...mapActions(useAuthStore, ['setAuth', 'setUser', 'setPermitions', 'setMenus', 'setToken']),
+    ...mapActions(useAuthStore, ['setAuth', 'setUser', 'setPermitions', 'setMenus']),
     login() {
       this.disable = true;
       let force = verificarForcaSenha(this.form.senha);
@@ -94,14 +95,20 @@ export default defineComponent({
               return;
             }
 
+            const { accessToken, refreshToken } = extrairTokens(data);
+            if (!accessToken || !refreshToken) {
+              this.$q.notify({ type: 'negative', message: 'Resposta de login sem tokens de acesso' });
+              return;
+            }
+
             const store = useAuthStore();
             store.isAuth = true;
             store.user = data.resultado.user;
             store.permitions = data.resultado.permitions;
             store.menus = data.resultado.menus;
             store.config = data.resultado.config;
-            store.accessToken = data.accessToken,
-            store.refreshToken = data.refreshToken
+            store.accessToken = accessToken;
+            store.refreshToken = refreshToken;
 
             storage.set('pretoken', '');
             storage.set('login', '');
