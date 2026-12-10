@@ -9,7 +9,7 @@
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js
 
 
-import { defineConfig } from '#q-app/wrappers'
+import { defineConfig } from '#q-app'
 export default defineConfig(( ctx ) => {
 
   return {
@@ -55,7 +55,7 @@ export default defineConfig(( ctx ) => {
       vueRouterMode: 'hash', // available values: 'hash', 'history'
       // vueRouterBase,
       // vueDevtools,
-      // vueOptionsAPI: false,
+      vueOptionsAPI: true,
 
       // rebuildCache: true, // rebuilds Vite/linter/etc cache on startup
 

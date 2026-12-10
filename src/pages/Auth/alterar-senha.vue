@@ -10,22 +10,18 @@
       @submit="save"
       >
       <q-card class="q-mt-md q-mr-sm">
-        <q-bar v-if="!$q.platform.is.mobile" class="bg-primary text-white rounded-top-bar">
+        <q-bar class="bg-primary text-white rounded-top-bar">
           <div class="text-weight-bold justify-center">{{title}}</div>
         </q-bar>
         <q-card-section class="q-col-gutter-xs">
           <app-input col="12" v-model="form.usuario" readonly label="Usuário"></app-input>
           <app-input col="12" autofocus v-model="form.senha" label="Senha atual" type="password" required></app-input>
-          <app-input col="12" v-model="form.senha_nova" label="Nova senha" type="password" required minlength="8" maxlength="14" :hint="showPasswordForce(form.senha_nova)"></app-input>
-          <app-input col="12" v-model="form.senha_confirmacao" label="Confirmação" type="password" required minlength="8" maxlength="14"></app-input>
-          <div>
-            <p>1 - A senha precisa conter letras maiusculas e minusculas</p>
-            <p>2 - Números e pelo menos um caractere especial "[@!#$%&*+=?|-]"</p>
-          </div>
+          <app-input col="12" v-model="form.senha_nova" label="Nova senha" type="password" required minlength="10" maxlength="60" :hint="verificarForcaSenha(form.senha_nova, form.usuario)"></app-input>
+          <app-input col="12" v-model="form.senha_confirmacao" label="Confirmação" type="password" required minlength="10" maxlength="60"></app-input>
+          <app-senha-criterios :senha="form.senha_nova" :usuario="form.usuario" />
         </q-card-section>
         <q-card-actions class="justify-center">
           <q-btn
-          v-model="submit"
           type="submit"
           size="sm"
           label="Salvar"
@@ -42,34 +38,47 @@
 
 <script>
 import { defineComponent, ref } from 'vue'
-import { showPasswordForce, storage } from '@/modules/utils'
+import { verificarForcaSenha, storage } from '@/modules/utils'
 import AppInput from '@/components/AppInput.vue'
-import md5 from 'md5'
+import AppSenhaCriterios from '@/components/AppSenhaCriterios.vue'
+import { useAuthStore } from '@/stores/auth-store';
 
 export default defineComponent({
   name: 'AlterarSenha',
   components: {
-    AppInput
+    AppInput,
+    AppSenhaCriterios
   },
   data: () => {
     return {
-      submit: false,
       form: {
         usuario: '',
+        senha: '',
         senha_nova: '',
+        senha_confirmacao: ''
       },
-      showPasswordForce
+      verificarForcaSenha
     }
   },
   methods:{
     save() {
-      let forca = showPasswordForce(this.form.senha_nova);
-      if(forca == 'ALTA'){
+      const usuario = (this.form.usuario || '').trim();
+      if (!usuario) {
+        this.$q.notify({ type: 'warning', message: 'Usuário não identificado. Faça o login novamente.' });
+        this.$router.push('/auth/loginUser');
+        return;
+      }
+      if (this.form.senha_nova !== this.form.senha_confirmacao) {
+        this.$q.notify({ type: 'negative', message: 'As senhas não conferem.' });
+        return;
+      }
+      let forca = verificarForcaSenha(this.form.senha_nova, usuario);
+      if(forca == 'FORTE'){
         let credential = {
-          usuario: this.form.usuario,
-          senha: md5(this.form.senha),
-          senha_nova: md5(this.form.senha_nova),
-          senha_confirmacao: md5(this.form.senha_confirmacao)
+          usuario: usuario,
+          senha: this.form.senha,
+          senha_nova: this.form.senha_nova,
+          senha_confirmacao: this.form.senha_confirmacao
         }
         this.$api.put('/alterar_senha', credential)
         .then(({data}) => {
@@ -104,12 +113,17 @@ export default defineComponent({
     }
   },
   mounted () {
-    let user = storage.getItem('fp_user');
-    this.form.usuario = user.login;
+    const user = useAuthStore().user;
+    this.form.usuario = (user && user.login) || '';
+    if (!this.form.usuario) {
+      this.$q.notify({ type: 'warning', message: 'Usuário não identificado. Faça o login novamente.' });
+      this.$router.replace({ name: 'loginUser' });
+    }
   }
 }
 )
 </script>
+
 
 <style>
 /* Modo escuro */
@@ -117,7 +131,7 @@ export default defineComponent({
 .body--dark input:-webkit-autofill:hover,
 .body--dark input:-webkit-autofill:focus,
 .body--dark input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 30px #1d1d1d inset !important;
+  -webkit-box-shadow: 0 0 0 30px #2f2e2e inset !important;
   -webkit-text-fill-color: white !important;
 }
 
@@ -126,7 +140,7 @@ export default defineComponent({
 .body--light input:-webkit-autofill:hover,
 .body--light input:-webkit-autofill:focus,
 .body--light input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 30px #ffffff inset !important;
-  -webkit-text-fill-color: #000000 !important;
+  -webkit-box-shadow: 0 0 0 30px #f2f2f2 inset !important;
+  -webkit-text-fill-color: #121212 !important;
 }
 </style>
