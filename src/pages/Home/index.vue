@@ -21,10 +21,10 @@
 
 <script>
 import { defineComponent } from 'vue'
-import { notificationMixin } from 'src/mixins/notificationMixin'
-import { optionsMixin } from 'src/mixins/optionsMixin'
+import { notificationMixin } from '@/mixins/notificationMixin'
+import { optionsMixin } from '@/mixins/optionsMixin'
 import { mapState } from 'pinia'
-import { useAuthStore } from 'stores/auth-store'
+import { useAuthStore } from '@/stores/auth-store'
 
 export default defineComponent({
   name: 'Index',

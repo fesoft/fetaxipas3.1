@@ -32,8 +32,8 @@
 
 <script>
 import { defineComponent, ref } from 'vue'
-import { storage } from 'src/modules/utils'
-import AppInput from 'components/AppInput.vue'
+import { storage } from '@/modules/utils'
+import AppInput from '@/components/AppInput.vue'
 
 export default defineComponent({
   name: 'RecoverStep2',
@@ -56,7 +56,7 @@ export default defineComponent({
       let credential = {
         totp: this.form.totp,
         pretoken: storage.getItem('pretoken'),
-        tipo: process.env.APP_TIPO_LOGIN
+        tipo: import.meta.env.APP_TIPO_LOGIN
       };
       this.$apiLogin.post(`/auth/recover_step2`, credential)
       .then(({data}) => {

@@ -194,8 +194,8 @@
 <script>
 
 import { defineComponent } from 'vue'
-import { gridMixin } from 'src/mixins/gridMixin.js'
-import { enviarMensagemWhatsApp } from 'src/modules/utils'
+import { gridMixin } from '@/mixins/gridMixin.js'
+import { enviarMensagemWhatsApp } from '@/modules/utils'
 import QrcodeVue from 'qrcode.vue'
 
 export default defineComponent({

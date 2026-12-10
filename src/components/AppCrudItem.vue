@@ -151,11 +151,11 @@
 
 <script>
 import { defineComponent } from 'vue'
-import { gridItemMixin } from 'src/mixins/gridItemMixin'
-import { money, clone, storage, token } from 'src/modules/utils'
-import AppGridActionsBar from 'components/AppGridActionsBar.vue'
-import AppSearch from 'components/AppSearch.vue'
-import { useAuthStore } from 'stores/auth-store'
+import { gridItemMixin } from '@/mixins/gridItemMixin'
+import { money, clone, storage, token } from '@/modules/utils'
+import AppGridActionsBar from '@/components/AppGridActionsBar.vue'
+import AppSearch from '@/components/AppSearch.vue'
+import { useAuthStore } from '@/stores/auth-store'
 
 export default defineComponent({
   name: 'AppCrudItem',

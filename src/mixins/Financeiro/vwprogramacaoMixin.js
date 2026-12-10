@@ -1,6 +1,6 @@
-import { clone } from 'src/modules/utils'
-import { useAuthStore } from 'stores/auth-store'
-import { useDashboardStore } from 'stores/dashboard-store'
+import { clone } from '@/modules/utils'
+import { useAuthStore } from '@/stores/auth-store'
+import { useDashboardStore } from '@/stores/dashboard-store'
 import { date } from 'quasar'
 
 export const  vwprogramacaoMixin = {
@@ -75,7 +75,7 @@ export const  vwprogramacaoMixin = {
       this.aFields[0].fields[7].visible = bol;
     },
     notificar (id) {
-      this.$api.get(`/programacao/notificar/${id}`)
+      this.$api.put(`/programacao/notificar/${id}`)
       .then(({data}) => {
         if(data.success){
           this.$emit('ok', data.resultado);

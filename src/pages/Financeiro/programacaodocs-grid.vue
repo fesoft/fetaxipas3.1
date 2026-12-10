@@ -1,9 +1,9 @@
 <script>
 import { defineComponent, markRaw } from 'vue'
-import AppCrudItem from 'components/AppCrudItem.vue'
-import ProgramacaodocsFormDialog from 'pages/Financeiro/programacaodocs-form-dialog.vue'
-import { openFile } from 'src/modules/utils'
-import { docsGridMixin } from 'src/mixins/docsGridMixin'
+import AppCrudItem from '@/components/AppCrudItem.vue'
+import ProgramacaodocsFormDialog from '@/pages/Financeiro/programacaodocs-form-dialog.vue'
+import { openFile } from '@/modules/utils'
+import { docsGridMixin } from '@/mixins/docsGridMixin'
 
 export default defineComponent({
   name: 'programacaodocs-grid',

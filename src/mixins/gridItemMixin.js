@@ -1,5 +1,5 @@
-import AppImportDialog from 'components/AppImportDialog.vue'
-import { openODS } from 'src/modules/utils'
+import AppImportDialog from '@/components/AppImportDialog.vue'
+import { openODS } from '@/modules/utils'
 
 export const gridItemMixin = {
   data: () => ({

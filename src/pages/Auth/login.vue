@@ -55,11 +55,11 @@
 
 <script>
 import { defineComponent, ref } from 'vue'
-import AppInput from 'components/AppInput.vue'
-import { storage, token, showPasswordForce} from 'src/modules/utils'
+import AppInput from '@/components/AppInput.vue'
+import { storage, token, showPasswordForce} from '@/modules/utils'
 import md5 from 'md5'
 import { mapActions } from 'pinia'
-import { useAuthStore } from 'stores/auth-store'
+import { useAuthStore } from '@/stores/auth-store'
 
 export default defineComponent({
   name: 'Login',
@@ -68,7 +68,7 @@ export default defineComponent({
   },
   data: () => {
     return {
-      title: process.env.APP_TITLE,
+      title: import.meta.env.APP_TITLE,
       form: {
         login: '',
         senha: '',
@@ -87,7 +87,7 @@ export default defineComponent({
       let credential = {
         pretoken: this.form.pretoken,
         senha: md5(this.form.senha),
-        tipo: process.env.APP_TIPO_LOGIN
+        tipo: import.meta.env.APP_TIPO_LOGIN
       };
       this.$apiLogin.post(`/auth/login_duplo`, credential)
       .then(({data}) => {

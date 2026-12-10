@@ -1,5 +1,5 @@
 import _ from 'lodash'
-import { clone } from 'src/modules/utils'
+import { clone } from '@/modules/utils'
 
 export const gridMixin = {
   data: () => ({

@@ -1,5 +1,5 @@
-import { storage, clone, str_pad } from 'src/modules/utils'
-import { vwvouche } from 'src/models/Financeiro/vwvouche'
+import { storage, clone, str_pad } from '@/modules/utils'
+import { vwvouche } from '@/models/Financeiro/vwvouche'
 import { _ } from 'lodash'
 
 export const  vwvoucheMixin = {

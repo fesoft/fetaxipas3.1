@@ -1,8 +1,8 @@
 <script>
 import { defineComponent } from 'vue'
-import AppForm from 'components/AppForm.vue'
-import { vwprogramacaoMixin } from 'src/mixins/Financeiro/vwprogramacaoMixin'
-import ProgramacaoitemGrid from 'src/pages/Financeiro/programacaoitem-grid.vue'
+import AppForm from '@/components/AppForm.vue'
+import { vwprogramacaoMixin } from '@/mixins/Financeiro/vwprogramacaoMixin'
+import ProgramacaoitemGrid from '@/pages/Financeiro/programacaoitem-grid.vue'
 
 export default defineComponent({
   name: 'vwprogramacao-form',

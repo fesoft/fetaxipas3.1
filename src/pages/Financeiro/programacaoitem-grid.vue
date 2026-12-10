@@ -1,10 +1,10 @@
 <script>
 import { defineComponent, markRaw } from 'vue'
-import AppCrudItemEdit from 'components/AppCrudItemEdit.vue'
-import AppInput from 'components/AppInput.vue'
-import AppInputNumber from 'components/AppInputNumber.vue'
-import AppCombobox from 'components/AppCombobox.vue'
-import AppEditableAutocomplete from 'src/components/AppEditableAutocomplete.vue'
+import AppCrudItemEdit from '@/components/AppCrudItemEdit.vue'
+import AppInput from '@/components/AppInput.vue'
+import AppInputNumber from '@/components/AppInputNumber.vue'
+import AppCombobox from '@/components/AppCombobox.vue'
+import AppEditableAutocomplete from '@/components/AppEditableAutocomplete.vue'
 
 
 export default defineComponent({

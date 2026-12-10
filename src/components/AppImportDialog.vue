@@ -68,11 +68,11 @@
 
 <script>
 import { defineComponent } from 'vue';
-import AppFormBar from 'components/AppFormBar.vue';
-import AppCombobox from 'components/AppCombobox.vue';
-import { layoutMixin } from 'src/mixins/layoutMixin';
-import { clone, SheetToJsonNode, getFileArrayBuffer } from 'src/modules/utils';
-import { useAuthStore } from 'stores/auth-store';
+import AppFormBar from '@/components/AppFormBar.vue';
+import AppCombobox from '@/components/AppCombobox.vue';
+import { layoutMixin } from '@/mixins/layoutMixin';
+import { clone, SheetToJsonNode, getFileArrayBuffer } from '@/modules/utils';
+import { useAuthStore } from '@/stores/auth-store';
 import { VueDraggableNext } from 'vue-draggable-next';
 import XLSX from 'xlsx';
 

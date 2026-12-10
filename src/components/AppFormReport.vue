@@ -117,13 +117,13 @@
 
 <script>
 import { defineComponent } from 'vue'
-import { optionsMixin } from 'src/mixins/optionsMixin'
-import { clone } from 'src/modules/utils'
-import AppCombobox from 'components/AppCombobox.vue'
-import AppSelect from 'components/AppSelect.vue'
-import AppDate from 'components/AppDate.vue'
-import AppInput from 'components/AppInput.vue'
-import { openODS, openPDF } from 'src/modules/utils'
+import { optionsMixin } from '@/mixins/optionsMixin'
+import { clone } from '@/modules/utils'
+import AppCombobox from '@/components/AppCombobox.vue'
+import AppSelect from '@/components/AppSelect.vue'
+import AppDate from '@/components/AppDate.vue'
+import AppInput from '@/components/AppInput.vue'
+import { openODS, openPDF } from '@/modules/utils'
 
 export default defineComponent({
   name: 'AppFormReport',

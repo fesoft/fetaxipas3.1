@@ -52,12 +52,12 @@
 
 <script>
 import { defineComponent, ref } from 'vue'
-import AppMenuAccordion from 'components/AppMenuAccordion.vue'
-import AppSelect from 'components/AppSelect.vue'
-import { storage } from 'src/modules/utils'
+import AppMenuAccordion from '@/components/AppMenuAccordion.vue'
+import AppSelect from '@/components/AppSelect.vue'
+import { storage } from '@/modules/utils'
 import { mapActions, mapWritableState, mapState } from 'pinia'
-import { useAuthStore } from 'stores/auth-store'
-import { useDashboardStore } from 'stores/dashboard-store'
+import { useAuthStore } from '@/stores/auth-store'
+import { useDashboardStore } from '@/stores/dashboard-store'
 
 export default defineComponent({
   name: 'AppLayout',
@@ -101,7 +101,7 @@ export default defineComponent({
     ...mapState(useAuthStore, ['user', 'menus']),
     ...mapWritableState(useDashboardStore, ['history', 'cooperativa']),
     title() {
-      return this.$route.meta.title || process.env.APP_TITLE
+      return this.$route.meta.title || import.meta.env.APP_TITLE
     }
   },
   mounted() {

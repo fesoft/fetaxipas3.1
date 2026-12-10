@@ -1,7 +1,7 @@
 import { route } from 'quasar/wrappers'
 import { createRouter, createMemoryHistory, createWebHistory, createWebHashHistory } from 'vue-router'
 import routes from './routes'
-import { storage, token } from 'src/modules/utils'
+import { storage, token } from '@/modules/utils'
 
 /*
 * If not building with SSR mode, you can
@@ -13,9 +13,9 @@ import { storage, token } from 'src/modules/utils'
 */
 
 export default route(function (/* { store, ssrContext } */) {
-  const createHistory = process.env.SERVER
+  const createHistory = import.meta.env.QUASAR_SERVER
   ? createMemoryHistory
-  : (process.env.VUE_ROUTER_MODE === 'history' ? createWebHistory : createWebHashHistory)
+  : (import.meta.env.VUE_ROUTER_MODE === 'history' ? createWebHistory : createWebHashHistory)
 
   const guardRoute = (to, from, next) => {
     let expire = storage.getItem('fp_token_expire');
@@ -35,7 +35,7 @@ export default route(function (/* { store, ssrContext } */) {
     // Leave this as is and make changes in quasar.conf.js instead!
     // quasar.conf.js -> build -> vueRouterMode
     // quasar.conf.js -> build -> publicPath
-    history: createHistory(process.env.VUE_ROUTER_BASE)
+    history: createHistory(import.meta.env.VUE_ROUTER_BASE)
   })
 
   Router.beforeEach((to, from, next) => {

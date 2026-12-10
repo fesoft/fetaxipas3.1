@@ -13,7 +13,7 @@
 
 <script>
 import { ref, watch, computed } from 'vue';
-import OSMap from 'src/modules/OSMap';
+import OSMap from '@/modules/OSMap';
 
 export default {
   name: 'AppAutocomplete',

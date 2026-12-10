@@ -42,8 +42,8 @@
 
 <script>
 import { defineComponent, ref } from 'vue'
-import { showPasswordForce, storage } from 'src/modules/utils'
-import AppInput from 'components/AppInput.vue'
+import { showPasswordForce, storage } from '@/modules/utils'
+import AppInput from '@/components/AppInput.vue'
 import md5 from 'md5'
 
 export default defineComponent({

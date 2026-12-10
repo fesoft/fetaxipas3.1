@@ -29,8 +29,8 @@
 
 <script>
 import { defineComponent } from 'vue'
-import { money } from 'src/modules/utils'
-import AppSearch from 'components/AppSearch.vue'
+import { money } from '@/modules/utils'
+import AppSearch from '@/components/AppSearch.vue'
 
 export default defineComponent({
   name: 'AppCrudExpand',

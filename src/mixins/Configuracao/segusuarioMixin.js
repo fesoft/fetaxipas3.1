@@ -1,4 +1,4 @@
-import { clone } from 'src/modules/utils'
+import { clone } from '@/modules/utils'
 import MD5 from 'md5'
 
 export const segusuarioMixin = {

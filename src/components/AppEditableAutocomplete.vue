@@ -35,8 +35,8 @@
 
 <script>
 import { ref, watch, nextTick, readonly } from 'vue';
-import OSMap from 'src/modules/OSMap';
-import { padronizarTexto } from 'src/modules/utils';
+import OSMap from '@/modules/OSMap';
+import { padronizarTexto } from '@/modules/utils';
 
 export default {
   name: 'app-editable-autocomplete',

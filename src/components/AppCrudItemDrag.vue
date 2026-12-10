@@ -187,10 +187,10 @@ class="text-right">{{money(total[col.name]) }}
 
 <script>
 import { defineComponent } from 'vue'
-import { gridItemMixin } from 'src/mixins/gridItemMixin'
-import { money, clone, storage, token } from 'src/modules/utils'
-import AppGridActionsBar from 'components/AppGridActionsBar.vue'
-import AppSearch from 'components/AppSearch.vue'
+import { gridItemMixin } from '@/mixins/gridItemMixin'
+import { money, clone, storage, token } from '@/modules/utils'
+import AppGridActionsBar from '@/components/AppGridActionsBar.vue'
+import AppSearch from '@/components/AppSearch.vue'
 import { VueDraggableNext } from 'vue-draggable-next'
 
 export default defineComponent({

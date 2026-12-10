@@ -34,10 +34,10 @@
 
 <script>
 import { defineComponent } from 'vue'
-import AppFormBar from 'components/AppFormBar.vue'
-import AppCombobox from 'components/AppCombobox.vue'
-import AppDate from 'components/AppDate.vue'
-import AppInput from 'components/AppInput.vue'
+import AppFormBar from '@/components/AppFormBar.vue'
+import AppCombobox from '@/components/AppCombobox.vue'
+import AppDate from '@/components/AppDate.vue'
+import AppInput from '@/components/AppInput.vue'
 
 export default defineComponent({
   name: 'app-dialog',

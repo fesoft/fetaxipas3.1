@@ -1,4 +1,4 @@
-import { formatDate } from 'src/modules/utils'
+import { formatDate } from '@/modules/utils'
 
 export const viagens = {
   grid: {

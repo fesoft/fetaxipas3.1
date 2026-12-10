@@ -34,10 +34,10 @@
 
 <script>
 import { defineComponent, ref } from 'vue'
-import { storage } from 'src/modules/utils'
-import AppInput from 'components/AppInput.vue'
-import AppInputNumber from 'components/AppInputNumber.vue'
-import AppCombobox from 'components/AppCombobox.vue'
+import { storage } from '@/modules/utils'
+import AppInput from '@/components/AppInput.vue'
+import AppInputNumber from '@/components/AppInputNumber.vue'
+import AppCombobox from '@/components/AppCombobox.vue'
 
 export default defineComponent({
   name: 'RecoverStep1',
@@ -68,7 +68,7 @@ export default defineComponent({
         recVia: this.form.recVia,
         email: this.form.email,
         telegram: this.form.telegram,
-        tipo: process.env.APP_TIPO_LOGIN
+        tipo: import.meta.env.APP_TIPO_LOGIN
       };
       this.$apiLogin.post(`/auth/recover_step1`, credential)
       .then(({data}) => {

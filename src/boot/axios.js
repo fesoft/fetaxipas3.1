@@ -1,8 +1,8 @@
 import { boot } from 'quasar/wrappers'
 import axios from 'axios'
-import { token } from 'src/modules/utils'
-import { useAuthStore } from 'stores/auth-store'
-import { useDashboardStore } from 'stores/dashboard-store'
+import { token } from '@/modules/utils'
+import { useAuthStore } from '@/stores/auth-store'
+import { useDashboardStore } from '@/stores/dashboard-store'
 
 // Be careful when using SSR for cross-request state pollution
 // due to creating a Singleton instance here;
@@ -12,8 +12,8 @@ import { useDashboardStore } from 'stores/dashboard-store'
 // for each client)
 //const api = axios.create({ baseURL: 'http://localhost/projetos/github/ferateioweb/api4/api/v1' })
 //const apiLogin = axios.create({ baseURL: 'http://localhost/projetos/github/ferateioweb/api4/' })
-const api = axios.create({ baseURL: `${process.env.BASE_URL}/${process.env.API_VERSION}`})
-const apiLogin = axios.create({ baseURL: process.env.BASE_URL })
+const api = axios.create({ baseURL: `${import.meta.env.BASE_URL}/${import.meta.env.API_VERSION}`})
+const apiLogin = axios.create({ baseURL: import.meta.env.BASE_URL })
 
 const store = useAuthStore()
 const storeDashboard = useDashboardStore()

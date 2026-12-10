@@ -75,19 +75,19 @@
 
 <script>
 import { defineComponent } from 'vue'
-import AppFormBar from 'components/AppFormBar.vue'
-import AppInput from 'components/AppInput.vue'
-import AppInputNumber from 'components/AppInputNumber.vue'
-import AppDate from 'components/AppDate.vue'
-import AppTime from 'components/AppTime.vue'
-import AppSearch from 'components/AppSearch.vue'
-import AppCombobox from 'components/AppCombobox.vue'
-import AppSelect from 'components/AppSelect.vue'
-import AppMultiselect from 'components/AppMultiselect.vue'
-import AppMoney from 'components/AppMoney.vue'
-import { formMixin } from 'src/mixins/formMixin.js'
-import { optionsMixin } from 'src/mixins/optionsMixin.js'
-import { clone } from 'src/modules/utils.js'
+import AppFormBar from '@/components/AppFormBar.vue'
+import AppInput from '@/components/AppInput.vue'
+import AppInputNumber from '@/components/AppInputNumber.vue'
+import AppDate from '@/components/AppDate.vue'
+import AppTime from '@/components/AppTime.vue'
+import AppSearch from '@/components/AppSearch.vue'
+import AppCombobox from '@/components/AppCombobox.vue'
+import AppSelect from '@/components/AppSelect.vue'
+import AppMultiselect from '@/components/AppMultiselect.vue'
+import AppMoney from '@/components/AppMoney.vue'
+import { formMixin } from '@/mixins/formMixin.js'
+import { optionsMixin } from '@/mixins/optionsMixin.js'
+import { clone } from '@/modules/utils.js'
 
 export default defineComponent({
   name: 'AppFormBase',

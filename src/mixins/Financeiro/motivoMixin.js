@@ -1,4 +1,4 @@
-import { clone } from 'src/modules/utils'
+import { clone } from '@/modules/utils'
 
 export const  motivoMixin = {
   data: () => {

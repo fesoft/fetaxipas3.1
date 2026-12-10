@@ -1,12 +1,12 @@
 <script>
 import { defineComponent, markRaw } from 'vue'
-import AppCrud from 'components/AppCrud.vue'
-import PassageiroDeleteForm from 'pages/Financeiro/passageiro-delete-form.vue'
-import { clone } from 'src/modules/utils'
+import AppCrud from '@/components/AppCrud.vue'
+import PassageiroDeleteForm from '@/pages/Financeiro/passageiro-delete-form.vue'
+import { clone } from '@/modules/utils'
 import { mapWritableState } from 'pinia'
-import { usePassageiroStore } from 'stores/passageiro-store'
-import PassageiroFormDialog from 'pages/Financeiro/passageiro-form-dialog.vue'
-import { passageiro } from 'src/models/Financeiro/passageiro'
+import { usePassageiroStore } from '@/stores/passageiro-store'
+import PassageiroFormDialog from '@/pages/Financeiro/passageiro-form-dialog.vue'
+import { passageiro } from '@/models/Financeiro/passageiro'
 
 export default defineComponent({
   name: 'passageiro-grid',

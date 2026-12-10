@@ -17,7 +17,7 @@
 
 <script>
 import { defineComponent } from 'vue'
-import AppBtnDropdown from 'components/AppBtnDropdown.vue'
+import AppBtnDropdown from '@/components/AppBtnDropdown.vue'
 
 export default defineComponent({
   name: 'AppGridActionsBar',

@@ -1,4 +1,4 @@
-import { openPDF } from 'src/modules/utils'
+import { openPDF } from '@/modules/utils'
 
 export const gridProgramacaoMixin = {
   methods: {
@@ -37,7 +37,7 @@ export const gridProgramacaoMixin = {
           cancel: 'Não'
         })
         .onOk(() => {
-          this.$api.get(`/programacao/cancelar/${id}`)
+          this.$api.put(`/programacao/cancelar/${id}`)
           .then(({data}) => {
             if(data.success){
               this.selected = []
@@ -77,7 +77,7 @@ export const gridProgramacaoMixin = {
       })
     },
     enviarMsgProgLiberada (id) {
-      this.$api.get(`/programacao/notificar/${id}`)
+      this.$api.put(`/programacao/notificar/${id}`)
       .then(({data}) => {
         if(data.success){
           this.$q.notify({
@@ -105,7 +105,7 @@ export const gridProgramacaoMixin = {
         .onOk(() => {
           this.lockedAction = true;
           let id = item[this.grid.primaryKey];
-          this.$api.get(`/programacao/retorno/${id}`)
+          this.$api.put(`/programacao/retorno/${id}`)
           .then(({data}) => {
             this.lockedAction = false;
             if(data.success){
@@ -140,7 +140,7 @@ export const gridProgramacaoMixin = {
         let params = {
           _status: newStatus
         };
-        this.$api.get(`/programacao/reverter/${id}`, {params})
+          this.$api.put(`/programacao/reverter/${id}`, null, { params })
         .then(({data}) => {
           this.lockedAction = false;
           if(data.success){

@@ -59,10 +59,10 @@
 
 <script>
 import { defineComponent } from 'vue'
-import { money, clone } from 'src/modules/utils'
-import { gridItemMixin } from 'src/mixins/gridItemMixin'
-import AppGridActionsBar from 'components/AppGridActionsBar.vue'
-import { useAuthStore } from 'stores/auth-store'
+import { money, clone } from '@/modules/utils'
+import { gridItemMixin } from '@/mixins/gridItemMixin'
+import AppGridActionsBar from '@/components/AppGridActionsBar.vue'
+import { useAuthStore } from '@/stores/auth-store'
 
 export default defineComponent({
   name: 'AppCrudItemEdit',

@@ -37,8 +37,8 @@
 
   <script>
   import { defineComponent, ref } from 'vue'
-  import AppInput from 'components/AppInput.vue'
-  import { storage, token } from 'src/modules/utils'
+  import AppInput from '@/components/AppInput.vue'
+  import { storage, token } from '@/modules/utils'
 
   export default defineComponent({
     name: 'LoginUser',
@@ -47,7 +47,7 @@
     },
     data: () => {
       return {
-        title: process.env.APP_TITLE,
+        title: import.meta.env.APP_TITLE,
         disable: false,
         form: {
           usuario: '',
@@ -63,7 +63,7 @@
         let usuario = this.form.usuario;
         let credential = {
           usuario: usuario,
-          tipo: process.env.APP_TIPO_LOGIN
+          tipo: import.meta.env.APP_TIPO_LOGIN
         };
         this.$apiLogin.post(`/auth/login_user`, credential)
         .then(({data}) => {

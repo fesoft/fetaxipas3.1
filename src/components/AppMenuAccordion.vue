@@ -9,7 +9,7 @@
 <script>
 import { defineComponent } from 'vue'
 import { mapActions } from 'pinia'
-import { useDashboardStore } from 'stores/dashboard-store'
+import { useDashboardStore } from '@/stores/dashboard-store'
 
 export default defineComponent({
   name: 'AppMenuAccordion',

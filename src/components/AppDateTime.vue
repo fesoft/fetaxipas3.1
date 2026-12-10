@@ -43,7 +43,7 @@
 
 <script>
 import { defineComponent } from 'vue'
-import { clone } from 'src/modules/utils.js'
+import { clone } from '@/modules/utils.js'
 import { date } from 'quasar'
 
 export default defineComponent({

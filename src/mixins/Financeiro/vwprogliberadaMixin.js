@@ -1,4 +1,4 @@
-import { storage } from 'src/modules/utils'
+import { storage } from '@/modules/utils'
 
 export const vwprogliberadaMixin = {
   data: () => {
@@ -265,7 +265,7 @@ export const vwprogliberadaMixin = {
      }
     },
     enviarMsgProgEncerrada (id) {
-      this.$api.get(`/programacao/notificar_encerramento/${id}`)
+      this.$api.put(`/programacao/notificar_encerramento/${id}`)
       .then(({data}) => {
         if(data.success){
           this.$q.notify({

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { storage } from 'src/modules/utils'
+import { storage } from '@/modules/utils'
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({

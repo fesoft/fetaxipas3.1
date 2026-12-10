@@ -53,8 +53,8 @@
 
 <script>
 import { defineComponent } from 'vue'
-import AppInput from 'components/AppInput.vue'
-import AppDate from 'components/AppDate.vue'
+import AppInput from '@/components/AppInput.vue'
+import AppDate from '@/components/AppDate.vue'
 
 export default defineComponent({
   name: 'AppTableHeader',

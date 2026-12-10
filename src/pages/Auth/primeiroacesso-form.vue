@@ -1,6 +1,6 @@
 <script>
 import { defineComponent } from 'vue'
-import AppForm from 'components/AppForm.vue'
+import AppForm from '@/components/AppForm.vue'
 import md5 from 'md5'
 import { date } from 'quasar'
 

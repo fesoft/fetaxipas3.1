@@ -101,11 +101,11 @@
 
 <script>
 import { defineComponent } from 'vue'
-import { money, clone } from 'src/modules/utils'
-import AppSearch from 'components/AppSearch.vue'
-import AppMoney from 'components/AppMoney.vue'
-import AppCombobox from 'components/AppCombobox.vue'
-import AppCrudExpand from 'components/AppCrudExpand.vue'
+import { money, clone } from '@/modules/utils'
+import AppSearch from '@/components/AppSearch.vue'
+import AppMoney from '@/components/AppMoney.vue'
+import AppCombobox from '@/components/AppCombobox.vue'
+import AppCrudExpand from '@/components/AppCrudExpand.vue'
 
 export default defineComponent({
   name: 'AppGridDialog',

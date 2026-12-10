@@ -1,17 +1,17 @@
 <script>
 import { defineComponent, markRaw } from 'vue'
-import AppCrud from 'components/AppCrud.vue'
-import AppGridDialog from 'components/AppGridDialog.vue'
-import AppSelect from 'components/AppSelect.vue'
-import { clone, storage, formatarTempo } from 'src/modules/utils'
+import AppCrud from '@/components/AppCrud.vue'
+import AppGridDialog from '@/components/AppGridDialog.vue'
+import AppSelect from '@/components/AppSelect.vue'
+import { clone, storage, formatarTempo } from '@/modules/utils'
 import { mapWritableState, mapActions } from 'pinia'
-import { useVwProgramacaoStore } from 'stores/vwprogramacao-store'
-import VwProgramacaoFormDialog from 'pages/Financeiro/vwprogramacao-form-dialog.vue'
-import { gridMixin } from 'src/mixins/gridMixin'
-import ProgramacaodocsGrid from 'pages/Financeiro/programacaodocs-grid.vue'
+import { useVwProgramacaoStore } from '@/stores/vwprogramacao-store'
+import VwProgramacaoFormDialog from '@/pages/Financeiro/vwprogramacao-form-dialog.vue'
+import { gridMixin } from '@/mixins/gridMixin'
+import ProgramacaodocsGrid from '@/pages/Financeiro/programacaodocs-grid.vue'
 import { date } from 'quasar'
-import AppMapRouter from 'components/AppMapRouter.vue'
-import { useAuthStore } from 'src/stores/auth-store'
+import AppMapRouter from '@/components/AppMapRouter.vue'
+import { useAuthStore } from '@/stores/auth-store'
 
 export default defineComponent({
   name: 'vwprogramacao-grid',
@@ -167,7 +167,7 @@ export default defineComponent({
       }
     },
     notificar (id) {
-      this.$api.get(`/programacao/notificar/${id}`)
+      this.$api.put(`/programacao/notificar/${id}`)
       .then(({data}) => {
         if(data.success){
           this.$q.notify({
@@ -250,7 +250,7 @@ export default defineComponent({
           cancel: 'Não'
         })
         .onOk(() => {
-          this.$api.get(`/programacao/cancelar/${id}`)
+          this.$api.put(`/programacao/cancelar/${id}`)
           .then(({data}) => {
             if(data.success){
               this.notificar(id)
