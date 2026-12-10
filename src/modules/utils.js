@@ -359,61 +359,95 @@ export const maskData = (str) => {
     .join('');
 }
 
-export const verificarForcaSenha = (senha, nomeUsuario) => {
+// Conjunto de caracteres especiais aceito pela regra de senha.
+const CARACTERES_ESPECIAIS = /[@!#$%&*+=?|\-]/;
+
+// Sequências de referência para detectar 3 caracteres consecutivos.
+const SEQUENCIAS_REFERENCIA = ['0123456789', 'abcdefghijklmnopqrstuvwxyz'];
+
+const contemSequencia = (senha) => {
+  const valor = String(senha || '').toLowerCase();
+  if (!valor) return false;
+
+  return SEQUENCIAS_REFERENCIA.some((sequencia) => {
+    const invertida = [...sequencia].reverse().join('');
+    return [sequencia, invertida].some((base) => {
+      for (let i = 0; i <= base.length - 3; i += 1) {
+        if (valor.includes(base.substring(i, i + 3))) return true;
+      }
+      return false;
+    });
+  });
+};
+
+const contemTrechoUsuario = (senha, nomeUsuario) => {
+  const valor = String(senha || '').toLowerCase();
+  const nome = String(nomeUsuario || '').toLowerCase();
+  if (!valor || nome.length < 3) return false;
+
+  for (let i = 0; i <= nome.length - 3; i += 1) {
+    if (valor.includes(nome.substring(i, i + 3))) return true;
+  }
+  return false;
+};
+
+const contemRepeticao = (senha) => {
+  const valor = String(senha || '').toLowerCase();
+  if (!valor) return false;
+  return /([a-z0-9])\1{2,}/.test(valor);
+};
+
+/**
+ * Avalia individualmente os critérios de senha exibidos nas telas de
+ * alteração/recuperação. Todos os critérios exigem senha não vazia, para que
+ * a lista comece totalmente desmarcada.
+ */
+export const avaliarCriteriosSenha = (senha = '', nomeUsuario = '') => {
+  const valor = String(senha || '');
+  const preenchida = valor.length > 0;
+
+  return {
+    letrasMaiusculasMinusculas: preenchida && /[A-Z]/.test(valor) && /[a-z]/.test(valor),
+    numerosCaractereEspecial: preenchida && /[0-9]/.test(valor) && CARACTERES_ESPECIAIS.test(valor),
+    semSequencia: preenchida && !contemSequencia(valor),
+    semTrechoUsuario: preenchida && !contemTrechoUsuario(valor, nomeUsuario),
+    semRepeticao: preenchida && !contemRepeticao(valor),
+  };
+};
+
+export const verificarForcaSenha = (senha = '', nomeUsuario) => {
+  const valor = String(senha || '');
   let forca = 0;
 
   // Critério 1: Comprimento da senha
-  if (senha.length >= 8) {
+  if (valor.length >= 8) {
     forca += 1;
   }
 
   // Critério 2: Letras maiúsculas
-  if (/[A-Z]/.test(senha)) {
+  if (/[A-Z]/.test(valor)) {
     forca += 1;
   }
 
   // Critério 3: Letras minúsculas
-  if (/[a-z]/.test(senha)) {
+  if (/[a-z]/.test(valor)) {
     forca += 1;
   }
 
   // Critério 4: Números
-  if (/[0-9]/.test(senha)) {
+  if (/[0-9]/.test(valor)) {
     forca += 1;
   }
 
   // Critério 5: Caracteres especiais
-  if (/[\W_]/.test(senha)) {
+  if (CARACTERES_ESPECIAIS.test(valor)) {
     forca += 1;
   }
 
-  // Critério 6: Verificar se a senha contém 3 ou mais caracteres seguidos do nome do usuário
-  if (nomeUsuario) {
-    const nomeUsuarioLower = nomeUsuario.toLowerCase();
-    const senhaLower = senha.toLowerCase();
-    for (let i = 0; i <= nomeUsuarioLower.length - 3; i++) {
-      const substring = nomeUsuarioLower.substring(i, i + 3);
-      if (senhaLower.includes(substring)) {
-        return 'FRACA';
-      }
-    }
-  }
+  const criterios = avaliarCriteriosSenha(valor, nomeUsuario);
 
-  // Critério 7: Verificar se a senha contém sequências numéricas ou alfabéticas
-  const sequencias = [
-    '0123456789', 'abcdefghijklmnopqrstuvwxyz', 'abcdefghijklmnopqrstuvwxyz'.toUpperCase()
-  ];
-  for (let seq of sequencias) {
-    for (let i = 0; i <= seq.length - 3; i++) {
-      const substring = seq.substring(i, i + 3);
-      if (senha.includes(substring)) {
-        return 'FRACA';
-      }
-    }
-  }
-
-  // Critério 8: Verificar se a senha contém números ou letras repetidas
-  if (/(\d)\1{2,}/.test(senha) || /([a-zA-Z])\1{2,}/.test(senha)) {
+  // Senha não vazia que fere uma regra restritiva é sempre fraca.
+  if (valor.length > 0 && (!criterios.semSequencia || !criterios.semTrechoUsuario || !criterios.semRepeticao)) {
     return 'FRACA';
   }
 
@@ -422,7 +456,7 @@ export const verificarForcaSenha = (senha, nomeUsuario) => {
     return 'FORTE';
   } else if (forca >= 3) {
     return 'MODERADA';
-  } else if (forca >= 2) {
+  } else {
     return 'FRACA';
   }
 }

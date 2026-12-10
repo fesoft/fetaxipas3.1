@@ -6,6 +6,9 @@
   "author": "Fernando Couto <jfscouto@gmail.com>",
   "private": true,
   "scripts": {
+    "dev": "quasar dev",
+    "build": "quasar build",
+    "build:pwa": "quasar build -m pwa",
     "test": "echo \"No test specified\" && exit 0"
   },
   "dependencies": {
@@ -16,6 +19,7 @@
     "leaflet-easyprint": "^2.1.9",
     "leaflet-extra-markers": "^1.2.2",
     "lodash": "^4.17.21",
+    "md5": "^2.3.0",
     "mitt": "^3.0.0",
     "pinia": "^3.0.3",
     "pinia-plugin-persistedstate": "^4.3.0",

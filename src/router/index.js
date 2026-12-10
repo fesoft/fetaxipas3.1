@@ -15,7 +15,7 @@ import { storage, token } from '@/modules/utils'
 export default route(function (/* { store, ssrContext } */) {
   const createHistory = import.meta.env.QUASAR_SERVER
   ? createMemoryHistory
-  : (import.meta.env.VUE_ROUTER_MODE === 'history' ? createWebHistory : createWebHashHistory)
+  : (import.meta.env.QUASAR_VUE_ROUTER_MODE === 'history' ? createWebHistory : createWebHashHistory)
 
   const guardRoute = (to, from, next) => {
     let expire = storage.getItem('fp_token_expire');
@@ -35,7 +35,7 @@ export default route(function (/* { store, ssrContext } */) {
     // Leave this as is and make changes in quasar.conf.js instead!
     // quasar.conf.js -> build -> vueRouterMode
     // quasar.conf.js -> build -> publicPath
-    history: createHistory(import.meta.env.VUE_ROUTER_BASE)
+    history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE)
   })
 
   Router.beforeEach((to, from, next) => {

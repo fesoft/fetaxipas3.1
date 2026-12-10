@@ -61,7 +61,7 @@ export default defineConfig(( ctx ) => {
 
       publicPath: '/pv3.1',
       // analyze: true,
-      env: {
+      defineEnv: {
         BASE_URL: ctx.dev
           ? 'http://localhost/projetos/github/fetaxiapi/apiCli3'
           : '../apiCli3',
