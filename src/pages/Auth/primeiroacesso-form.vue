@@ -1,7 +1,6 @@
 <script>
 import { defineComponent } from 'vue'
 import AppForm from '@/components/AppForm.vue'
-import md5 from 'md5'
 import { date } from 'quasar'
 
 export default defineComponent({
@@ -50,7 +49,6 @@ export default defineComponent({
         };
         var data = this.prepareFormCreate();
         this.disable = true;
-        data.SENHA = md5(data.SENHA)
 
         this.$apiLogin.post(`/0BfDEmKwP7HWByEFeuGMWmiy3aaDfzepCRML3P3zz2iz4iyfp3eBj4gMj5I5QHJb/${id}`, data)
         .then(({data}) => {

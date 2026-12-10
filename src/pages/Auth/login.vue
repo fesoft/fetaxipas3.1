@@ -57,7 +57,6 @@
 import { defineComponent, ref } from 'vue'
 import AppInput from '@/components/AppInput.vue'
 import { storage, token, showPasswordForce} from '@/modules/utils'
-import md5 from 'md5'
 import { mapActions } from 'pinia'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -86,7 +85,7 @@ export default defineComponent({
       let force =  showPasswordForce(this.form.senha);
       let credential = {
         pretoken: this.form.pretoken,
-        senha: md5(this.form.senha),
+        senha: this.form.senha,
         tipo: import.meta.env.APP_TIPO_LOGIN
       };
       this.$apiLogin.post(`/auth/login_duplo`, credential)

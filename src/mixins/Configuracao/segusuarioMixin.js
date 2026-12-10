@@ -1,5 +1,4 @@
 import { clone } from '@/modules/utils'
-import MD5 from 'md5'
 
 export const segusuarioMixin = {
   data: () => {
@@ -16,7 +15,6 @@ export const segusuarioMixin = {
   },
   methods: {
     onBeforeSave(form) {
-      form.SENHA = form.SENHA.length < 32 ? MD5(form.SENHA) : form.SENHA;
       delete(form['items']);
     },
     formInput(field, val){
