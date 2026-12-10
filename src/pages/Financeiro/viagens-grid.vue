@@ -24,15 +24,20 @@
               <div class="row items-center">
                 <div class="col-auto">
                   <q-avatar size="60px" class="shadow-3">
-                    <img 
-                      v-if="row.FOTO_MOTORISTA" 
-                      :src="row.FOTO_MOTORISTA" 
+                    <q-img
+                      v-if="row.FOTO_MOTORISTA"
+                      :src="row.FOTO_MOTORISTA"
                       :alt="row.NOME_MOTORISTA"
-                      class="avatar-img"
+                      :ratio="1"
+                      fit="cover"
                     >
-                    <q-icon 
-                      v-else 
-                      name="person" 
+                      <template #error>
+                        <q-icon name="person" size="32px" />
+                      </template>
+                    </q-img>
+                    <q-icon
+                      v-else
+                      name="person"
                       size="32px"
                     />
                   </q-avatar>
@@ -41,11 +46,18 @@
                   <div class="text-h6 text-weight-medium ellipsis">
                     {{ row.NOME_MOTORISTA }}
                   </div>
-                  <div class="text-caption opacity-80">
-                    Motorista
+                  <div class="row items-center q-gutter-x-xs">
+                    <span class="text-caption opacity-80">Motorista</span>
+                    <q-badge
+                      v-if="row.STATUS"
+                      color="white"
+                      text-color="teal-8"
+                      class="text-weight-bold"
+                      :label="statusLabel(row.STATUS)"
+                    />
                   </div>
                 </div>
-                <div class="col-auto">
+                <div class="col-auto text-right">
                   <q-badge 
                     color="white" 
                     text-color="teal-8" 
@@ -109,10 +121,27 @@
                 </div>              
               </div>
 
+              <!-- Acompanhamento no mapa (somente viagens em andamento com monitoramento habilitado) -->
+              <div v-if="isAtiva(row.STATUS) && podeMonitorar(row)" class="q-mb-md">
+                <button
+                  type="button"
+                  class="mapa-cta"
+                  :aria-label="`Acompanhar a viagem ${row.PROGRAMACAO_ID} no mapa`"
+                  @click="abrirMapa(row)"
+                >
+                  <span class="mapa-cta__icone">
+                    <q-icon name="map" size="24px" />
+                  </span>
+                  <span class="mapa-cta__texto">
+                    <span class="mapa-cta__titulo">Acompanhar no mapa</span>
+                    <span class="mapa-cta__legenda">Rota e tempo estimado do motorista</span>
+                  </span>
+                  <q-icon name="chevron_right" size="24px" class="mapa-cta__seta" />
+                </button>
+              </div>
 
-
-              <!-- QR Code -->
-              <div class="text-center q-my-lg">
+              <!-- QR Code (somente quando o cliente exige assinatura do passageiro) -->
+              <div v-if="podeAssinar(row)" class="text-center q-my-lg">
                 <div class="q-pa-sm bg-grey-1 rounded-borders inline-block">
                   <qrcode-vue 
                     :value="row.FIN_TOKEN_GERADO" 
@@ -188,6 +217,18 @@
         </q-tooltip>
       </q-btn>
     </q-page-sticky>
+
+    <DriverMapDialog
+      v-model="dialogMapa"
+      :programacao-id="viagemMapa?.PROGRAMACAO_ID"
+      :motorista-nome="viagemMapa?.NOME_MOTORISTA || 'Motorista'"
+      :motorista-foto="viagemMapa?.FOTO_MOTORISTA || ''"
+      :status-label="viagemMapa ? statusLabel(viagemMapa.STATUS) : ''"
+      :veiculo="descricaoVeiculo(viagemMapa)"
+      :placa="viagemMapa ? formatPlaca(viagemMapa.PLACA) : ''"
+      @whatsapp="viagemMapa && abrirWhatsapp(viagemMapa)"
+      @fechar="viagemMapa = null"
+    />
   </div>
 </template>
 
@@ -196,12 +237,17 @@
 import { defineComponent } from 'vue'
 import { gridMixin } from '@/mixins/gridMixin.js'
 import { enviarMensagemWhatsApp } from '@/modules/utils'
+import { isStatusEmAndamento, statusProgramacaoLabel } from '@/modules/programacaoStatus'
+import { loadFotoMotorista } from '@/modules/motoristaFoto'
+import { podeMonitorarViagem, podeAssinarViagem } from '@/modules/monitoramentoViagem'
 import QrcodeVue from 'qrcode.vue'
+import DriverMapDialog from '@/components/DriverMapDialog.vue'
 
 export default defineComponent({
   name: 'viagens-grid',
   components: {
-    QrcodeVue
+    QrcodeVue,
+    DriverMapDialog
   },
   props: {
     grid: {
@@ -251,11 +297,36 @@ export default defineComponent({
   data: () => {
     return {
       tab: 1,
-      data: [],      
-      fotoMotorista: []
+      data: [],
+      dialogMapa: false,
+      viagemMapa: null
     }
   },
   methods: {
+    statusLabel(status) {
+      return statusProgramacaoLabel(status)
+    },
+    isAtiva(status) {
+      return isStatusEmAndamento(status)
+    },
+    podeMonitorar(row) {
+      return podeMonitorarViagem(row)
+    },
+    podeAssinar(row) {
+      return podeAssinarViagem(row)
+    },
+    abrirMapa(row) {
+      if (!this.podeMonitorar(row)) return
+
+      this.viagemMapa = row
+      this.dialogMapa = true
+    },
+    descricaoVeiculo(row) {
+      if (!row) return ''
+
+      const modelo = [row.MARCA, row.MODELO].filter(Boolean).join(' ')
+      return [modelo, row.VEICULO_COR].filter(Boolean).join(' • ')
+    },
     formatDate(date) {
       // Formatar data para DD/MM/AAAA
       if (!date) return '';
@@ -303,25 +374,23 @@ export default defineComponent({
     getList() {
       this.loading = true;
       return this.$api.get(`/passageiro_list_viagens`)
-        .then(({ data }) => {
-          this.data = data.resultado || [];         
+        .then(async ({ data }) => {
+          this.data = data.resultado || [];
+          await Promise.all(this.data.map(async (row) => {
+            row.FOTO_MOTORISTA = await loadFotoMotorista(this.$api, row.COOPERADO_ID)
+          }));
         })
         .catch(error => {
+          console.error('Erro ao carregar viagens:', error);
+          this.$q.notify({ type: 'negative', message: 'Erro ao carregar viagens' });
+        })
+        .finally(() => {
           this.loading = false;
         });
     },
     abrirWhatsapp(row) {
       const msg = `Olá, ${row.NOME_MOTORISTA}`
       enviarMensagemWhatsApp(row.TELEGRAM, msg)
-    },
-    async loadFotoMotorista(cooperadoId) {
-      try {
-        const response = await this.$api.get(`/cooperado/selfie/${cooperadoId}`);        
-        return response.data.resultado;
-      } catch (error) {
-        console.error('Erro ao carregar selfie:', error);
-        throw error;
-      }
     }
   },
   mounted() {
@@ -332,6 +401,76 @@ export default defineComponent({
 </script>
 
 <style lang="scss">
+.mapa-cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d7e3e1;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #eaf6f3 0%, #f6fbfa 100%);
+  color: #00695c;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #00897b;
+    outline-offset: 2px;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.mapa-cta__icone {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #00897b;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 137, 123, 0.3);
+}
+
+.mapa-cta__texto {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.mapa-cta__titulo {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.mapa-cta__legenda {
+  overflow: hidden;
+  color: #5f7d78;
+  font-size: 12px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mapa-cta__seta {
+  flex: 0 0 auto;
+  color: #7fa9a3;
+}
+
 .modern-card {
   border-radius: 16px;
   transition: all 0.3s ease;
@@ -345,10 +484,6 @@ export default defineComponent({
   .bg-gradient-teal {
     background: linear-gradient(135deg, #00897b 0%, #4db6ac 100%);
     border-radius: 16px 16px 0 0;
-  }
-
-  .avatar-img {
-    border: 3px solid rgba(255, 255, 255, 0.3);
   }
 
   .empty-state-card {

@@ -4,12 +4,13 @@
     v-bind="$attrs"
     rounded
     standout
+    :dense="!$q.platform.is.mobile"
     no-error-icon
     hide-bottom-space
     unmasked-value
     v-model="internalValue"
     :label="label"
-    :readonly="readonly"    
+    :readonly="readonly"
     type="text"
     :autofocus="autofocus"
     :disable="disable"
@@ -19,7 +20,7 @@
     :rules="rules"
     :placeholder="placeholder || hintText"
     @update:model-value="handleInput"
-    @blur="handleBlur"   
+    @blur="handleBlur"
   >
     <template v-slot:append>
       <q-icon
@@ -112,20 +113,22 @@ export default defineComponent({
       }
 
       return rules
-    },    
+    },
   },
   methods: {
     applyValue(modelValue) {
-      this.internalValue = modelValue || ''
+      this.internalValue = this.removerAcentos(modelValue) || ''
     },
-
+    removerAcentos(texto) {
+    return texto?.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    },
     handleInput(value) {
       this.internalValue = value
       const emails = this.parseEmails(value)
       const validatedEmails = emails.filter(email => this.emailRegex.test(email))
       const result = validatedEmails.join(', ')
-      this.$emit('update:model-value', result)
-      this.$emit('input', result)
+      this.$emit('update:model-value', this.removerAcentos(result))
+      this.$emit('input', this.removerAcentos(result))
     },
 
     handleBlur() {
@@ -133,8 +136,8 @@ export default defineComponent({
       const validatedEmails = emails.filter(email => this.emailRegex.test(email))
       const result = validatedEmails.join(', ')
       this.internalValue = result // Limpa a entrada após o blur
-      this.$emit('update:model-value', result)
-      this.$emit('blur', result)
+      this.$emit('update:model-value', this.removerAcentos(result))
+      this.$emit('blur',  this.removerAcentos(result))
     },
 
     onClear() {

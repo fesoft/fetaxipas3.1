@@ -21,7 +21,7 @@ export const baseCrudStore = {
       this.filter = payload
     },
     setPagination (payload) {
-      this.pagination = payload
+      this.serverPagination = payload
     },
     setData (payload) {
       this.data = payload

@@ -1,4 +1,6 @@
 import { LocalStorage, SessionStorage, Platform } from 'quasar'
+import { statusProgramacaoLabel } from './programacaoStatus.js'
+import XLSX from 'xlsx'
 export const storage = Platform.is.mobile ? LocalStorage : SessionStorage;
 export const token = () => storage.getItem('fp_token');
 
@@ -95,7 +97,7 @@ export const SheetToJsonNode = (file, type = 'ods', options = {}) => {
 export const openCSV = (data, fileName) => {
   var universalBOM = "\uFEFF";
   var csvContent = collectionToCsvWithHeading(data);
-  csvContent = "data:application/vnd.ms-excel;charset=utf-8'," + universalBOM + csvContent;
+  csvContent = "data:application/vnd.ms-excel;charset=utf-8," + universalBOM + csvContent;
   var a = document.createElement('a');
   a.href = encodeURI(csvContent);
   a.download = fileName ? fileName : 'Planilha.csv';
@@ -123,8 +125,8 @@ export const openPDF = (data, fileName) => {
 };
 export const openTXT = (txt, fileName) => {
   var a = document.createElement('a');
-  let csvContent = "data:plan/text;charset=utf-8'," +  txt;
-  a.href = encodeURI(csvContent);
+  let csvContent = "data:text/plain;charset=utf-8," + encodeURIComponent(txt);
+  a.href = csvContent;
   a.download = fileName ? fileName : 'Arquivo.txt';
   a.click();
 };
@@ -173,50 +175,6 @@ export const money = (val, precision = 2) => {
   return val ? formatter.format(val) : null
 }
 
-
-export const showPasswordForce = (valor) => {
-  var d = 'BAIXA';
-  let ERaz = /[a-z]/;
-  let ERAZ = /[A-Z]/;
-  let ER09 = /[0-9]/;
-  let ERxx = /[@!#$%&*+=?|-]/;
-
-  if(valor.length < 5){
-    d = 'BAIXA';
-  } else {
-    if(
-      valor.length > 7 &&
-      valor.search(ERaz) != -1 &&
-      valor.search(ERAZ) != -1 &&
-      valor.search(ER09) != -1 || valor.length > 7 &&
-      valor.search(ERaz) != -1 &&
-      valor.search(ERAZ) != -1 &&
-      valor.search(ERxx) || valor.length > 7 &&
-      valor.search(ERaz) != -1 &&
-      valor.search(ERxx) != -1 &&
-      valor.search(ER09) || valor.length > 7  &&
-      valor.search(ERxx) != -1 && valor.search(ERAZ) != -1 &&
-      valor.search(ER09)
-    ){
-      d ='ALTA';
-    } else {
-      if(
-        valor.search(ERaz) != -1 &&
-        valor.search(ERAZ) != -1 || valor.search(ERaz) != -1 &&
-        valor.search(ER09) != -1 || valor.search(ERaz) != -1 &&
-        valor.search(ERxx) != -1 ||valor.search(ERAZ) != -1 &&
-        valor.search(ER09) != -1 ||valor.search(ERAZ) != -1 &&
-        valor.search(ERxx) != -1 ||valor.search(ER09) != -1 &&
-        valor.search(ERxx) != -1
-      ){
-        d ='MEDIA';
-      } else {
-        d ='BAIXA';
-      }
-    }
-  }
-  return d
-}
 export const statusFornecimento = (val) => {
   switch (val) {
     case 'N': return 'Aberta'; break;
@@ -314,16 +272,7 @@ export const validaCpf = (cpf) => {
       return input;
     }
 
-  export const statusProg = (val,row) => {
-  switch (val) {
-    case 'I': return 'Criada'; break;
-    case 'V': return 'Enviada'; break;
-    case 'A': return 'Confirmada'; break;
-    case 'L': return 'Em andamento'; break;
-    case 'E': return 'Finalizada'; break;
-    case 'C': return 'Cancelada'; break;
-  }
-};
+  export const statusProg = (val) => statusProgramacaoLabel(val);
 
 
 export const maskData = (str) => {

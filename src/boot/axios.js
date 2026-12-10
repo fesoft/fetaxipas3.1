@@ -1,55 +1,107 @@
-import { boot } from 'quasar/wrappers'
+import { defineBoot } from '#q-app'
 import axios from 'axios'
-import { storage, token } from '@/modules/utils'
 import { useAuthStore } from '@/stores/auth-store'
-import { useDashboardStore } from '@/stores/dashboard-store'
-
-// Be careful when using SSR for cross-request state pollution
-// due to creating a Singleton instance here;
-// If any client changes this (global) instance, it might be a
-// good idea to move this instance creation inside of the
-// "export default () => {}" function below (which runs individually
-// for each client)
-//const api = axios.create({ baseURL: 'http://localhost/projetos/github/ferateioweb/api4/api/v1' })
-//const apiLogin = axios.create({ baseURL: 'http://localhost/projetos/github/ferateioweb/api4/' })
-const api = axios.create({ baseURL: `${import.meta.env.BASE_URL}/${import.meta.env.API_VERSION}`})
-const apiLogin = axios.create({ baseURL: import.meta.env.BASE_URL })
-
-const store = useAuthStore()
-const storeDashboard = useDashboardStore()
+import { createAuthRefresh, isSessionInvalid, REFRESH_TIMEOUT_MS } from '@/modules/auth-refresh'
 
 
-export default boot(({ app, router }) => {
-  // for use inside Vue files (Options API) through this.$axios and this.$api
+// Configuração base da API
+const api = axios.create({
+  baseURL: `${import.meta.env.BASE_URL}/${import.meta.env.API_VERSION}`,
+  withCredentials: false,
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-App-Tipo': import.meta.env.APP_TIPO_LOGIN
+  },
+});
 
-  app.config.globalProperties.$axios = axios
-  // ^ ^ ^ this will allow you to use this.$axios (for Vue Options API form)
-  //       so you won't necessarily have to import axios in each vue file
+const apiLogin = axios.create({
+  baseURL:  `${import.meta.env.BASE_URL}`,
+  withCredentials: false,
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-App-Tipo': import.meta.env.APP_TIPO_LOGIN
+  },
+});
 
-  app.config.globalProperties.$api = api
-  // ^ ^ ^ this will allow you to use this.$api (for Vue Options API form)
-  //       so you can easily perform requests against your app's API
-  app.config.globalProperties.$apiLogin = apiLogin
+// A api3 não emite cookies para o tipo 'cooperado': o access token é enviado
+// no header Authorization: Bearer em todas as requisições autenticadas.
+api.interceptors.request.use((config) => {
+  const accessToken = useAuthStore().accessToken;
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
+  return config;
+});
 
-  //interceptors
-  api.interceptors.request.use(function (config) {
-      config.headers.Authorization = `Bearer ${token()}`;
-      config.headers.Xcoop = storeDashboard.cooperativa;
-      return config;
-    }, function (error) {
-      // Do something with request error
-      return Promise.reject(error);
-    });
-    api.interceptors.response.use(function (response) {
-      return response;
-    },
-    function (error) {
-      if(error.response.status == 401) {
-        router.push('/auth/loginUser');
-        storage.clear();
-      }
-      return Promise.reject(error);
-    });
+// Instância do roteador, injetada pelo boot do Quasar.
+// (Importar @/router não funciona: o default export é a factory do router,
+// não a instância. A instância real só chega pelos parâmetros do boot.)
+let routerInstance = null;
+
+// Renovação de tokens: single-flight, timeout e cooldown vivem no módulo.
+// O transporte usa apiLogin (a api3 não emite cookies para estes apps).
+const authRefresh = createAuthRefresh({
+  tipo: import.meta.env.APP_TIPO_LOGIN,
+  post: (body) => apiLogin.post('/auth/refresh_token', body, { timeout: REFRESH_TIMEOUT_MS }),
+  getRefreshToken: () => useAuthStore().refreshToken,
+  setTokens: ({ accessToken, refreshToken }) => {
+    const authStore = useAuthStore()
+    authStore.accessToken = accessToken
+    authStore.refreshToken = refreshToken
+  }
 })
 
-export { api }
+// Encerra a sessão e abre o loginUser imediatamente.
+// Chamado apenas quando o servidor rejeitou a renovação (401/403/419) ou
+// quando não há mais refresh token local — nunca por falha de rede.
+const forceLogout = () => {
+  const authStore = useAuthStore();
+  // Já deslogado: evita repetir a navegação quando várias requisições
+  // falham ao mesmo tempo.
+  if (!authStore.isAuth && !authStore.refreshToken) return;
+
+  authStore.logout();
+
+  if (routerInstance && typeof routerInstance.replace === 'function') {
+    routerInstance.replace({ name: 'loginUser' }).catch(() => {});
+  } else if (typeof window !== 'undefined') {
+    // Fallback (modo hash): navega direto para o login
+    window.location.hash = '#/auth/loginUser';
+  }
+};
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+    if (error.response?.status !== 401 || !originalRequest || originalRequest._retry) {
+      return Promise.reject(error);
+    }
+
+    originalRequest._retry = true;
+
+    try {
+      // Chamadas concorrentes compartilham a mesma renovação (single-flight).
+      await authRefresh.refreshTokens();
+      return api(originalRequest);
+    } catch (refreshError) {
+      // Só desloga quando a sessão não pode mais ser renovada. Falha de
+      // rede/timeout/5xx mantém o usuário logado: a próxima requisição tenta
+      // de novo (respeitando o cooldown do módulo).
+      if (isSessionInvalid(refreshError)) forceLogout();
+      // Propaga o erro original da requisição (o refresh é detalhe interno).
+      return Promise.reject(error);
+    }
+  }
+);
+
+export default defineBoot(({ app, router }) => {
+  routerInstance = router;
+  app.config.globalProperties.$axios = axios;
+  app.config.globalProperties.$api = api;
+  app.config.globalProperties.$apiLogin = apiLogin;
+});
+
+export { api, apiLogin };
