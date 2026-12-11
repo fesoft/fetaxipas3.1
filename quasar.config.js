@@ -64,7 +64,7 @@ export default defineConfig(( ctx ) => {
       defineEnv: {
         BASE_URL: ctx.dev
           ? 'http://localhost/projetos/github/fetaxiapi/apiCli3'
-          : '../apiCli3',
+          : '../apiCli4',
         API_VERSION: 'api/passageiro',
         APP_TITLE: 'FETAXI - PASSAGEIRO',
         APP_TIPO_LOGIN: 'passageiro'
