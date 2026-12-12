@@ -304,6 +304,8 @@ export default defineComponent({
         const tempUser = storage.getItem('temp_user_data')
         const tempPermitions = storage.getItem('temp_user_permitions')
         const tempMenus = storage.getItem('temp_user_menus')
+        const tempConfig = storage.getItem('temp_user_config')
+        const tempCooperativas = storage.getItem('temp_user_cooperativas')
         const force = storage.getItem('temp_force')
 
         if (!tempUser) {
@@ -324,13 +326,18 @@ export default defineComponent({
         store.user = tempUser
         store.permitions = tempPermitions
         store.menus = tempMenus
+        store.config = tempConfig || null
         store.accessToken = accessToken
         store.refreshToken = refreshToken
+        store.xCooperativas = tempCooperativas || []
+        storage.set('Xcooperativas', store.xCooperativas)
 
         // Limpar dados temporários
         storage.remove('temp_user_data')
         storage.remove('temp_user_permitions')
         storage.remove('temp_user_menus')
+        storage.remove('temp_user_config')
+        storage.remove('temp_user_cooperativas')
         storage.remove('temp_force')
         storage.remove('pretoken')
         storage.remove('login')

@@ -5,8 +5,8 @@
         <div class="col">
           <div class="text-h6">Sessões ativas</div>
           <div class="text-caption text-grey-7">
-            Você pode ter até {{ limiteSessoes }} sessões ativas simultaneamente. Ao
-            atingir o limite, a sessão mais antiga é encerrada automaticamente.
+            Você mantém uma sessão ativa por vez. Encerrar a sessão atual
+            desconecta este dispositivo.
           </div>
         </div>
         <div class="col-auto">
@@ -104,12 +104,6 @@ export default defineComponent({
       { name: 'acoes', label: 'Ações', field: '', align: 'right' }
     ]
   }),
-
-  computed: {
-    limiteSessoes () {
-      return 3
-    }
-  },
 
   methods: {
     async carregarSessoes () {

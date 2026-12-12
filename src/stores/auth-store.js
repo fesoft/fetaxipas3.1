@@ -12,7 +12,8 @@ export const useAuthStore = defineStore('fp_auth', {
     config: null,
     isOnline: true,
     accessToken: null,
-    refreshToken: null
+    refreshToken: null,
+    xCooperativas: []
   }),
 
   actions: {
@@ -57,6 +58,7 @@ export const useAuthStore = defineStore('fp_auth', {
       this.config = null
       this.accessToken = null,
       this.refreshToken = null
+      this.xCooperativas = []
     },
 
     getAccessToken() {

@@ -84,7 +84,8 @@ export default defineComponent({
               storage.set('temp_user_data', data.resultado.user);
               storage.set('temp_user_permitions', data.resultado.permitions);
               storage.set('temp_user_menus', data.resultado.menus);
-              storage.set('temp_user_empresas', data.resultado.empresas);
+              storage.set('temp_user_config', data.resultado.config);
+              storage.set('temp_user_cooperativas', data.resultado.cooperativas);
               storage.set('temp_force', force);
 
               // Salvar novo pretoken para verificação TOTP
@@ -109,6 +110,8 @@ export default defineComponent({
             store.config = data.resultado.config;
             store.accessToken = accessToken;
             store.refreshToken = refreshToken;
+            store.xCooperativas = data.resultado.cooperativas || [];
+            storage.set('Xcooperativas', store.xCooperativas);
 
             storage.set('pretoken', '');
             storage.set('login', '');

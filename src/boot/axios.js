@@ -1,6 +1,7 @@
 import { defineBoot } from '#q-app'
 import axios from 'axios'
 import { useAuthStore } from '@/stores/auth-store'
+import { useDashboardStore } from '@/stores/dashboard-store'
 import { createAuthRefresh, isSessionInvalid, REFRESH_TIMEOUT_MS } from '@/modules/auth-refresh'
 import { getApiErrorMessage } from '@/modules/api-error'
 
@@ -28,10 +29,18 @@ const apiLogin = axios.create({
 
 // A api3 não emite cookies para o tipo 'cooperado': o access token é enviado
 // no header Authorization: Bearer em todas as requisições autenticadas.
+// O Xcoop identifica a cooperativa do passageiro nos endpoints que leem a
+// base da cooperativa (validado no backend por CoopAccessService).
 api.interceptors.request.use((config) => {
-  const accessToken = useAuthStore().accessToken;
-  if (accessToken) {
-    config.headers.Authorization = `Bearer ${accessToken}`;
+  const auth = useAuthStore();
+  config.headers = config.headers || {};
+  if (auth.accessToken) {
+    config.headers.Authorization = `Bearer ${auth.accessToken}`;
+  }
+
+  const coop = useDashboardStore().cooperativa || (auth.xCooperativas && auth.xCooperativas[0] && auth.xCooperativas[0].value);
+  if (coop) {
+    config.headers.Xcoop = coop;
   }
   return config;
 });

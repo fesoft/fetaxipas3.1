@@ -6,18 +6,26 @@
 // com o token renovado.
 import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest'
 
-const { storeMock, refreshTokensMock } = vi.hoisted(() => ({
+const { storeMock, dashboardMock, refreshTokensMock } = vi.hoisted(() => ({
   storeMock: {
     isAuth: false,
     accessToken: null,
     refreshToken: null,
+    xCooperativas: [],
     logout: vi.fn()
+  },
+  dashboardMock: {
+    cooperativa: ''
   },
   refreshTokensMock: vi.fn()
 }))
 
 vi.mock('@/stores/auth-store', () => ({
   useAuthStore: () => storeMock
+}))
+
+vi.mock('@/stores/dashboard-store', () => ({
+  useDashboardStore: () => dashboardMock
 }))
 
 vi.mock('@/modules/auth-refresh', () => ({
@@ -51,7 +59,9 @@ beforeEach(() => {
   storeMock.isAuth = false
   storeMock.accessToken = null
   storeMock.refreshToken = null
+  storeMock.xCooperativas = []
   storeMock.logout.mockReset()
+  dashboardMock.cooperativa = ''
   refreshTokensMock.mockReset()
 })
 
@@ -81,6 +91,38 @@ describe('boot/axios', () => {
     await api.get('/publico')
 
     expect(capturado.headers.Authorization).toBeUndefined()
+    expect(capturado.headers.Xcoop).toBeUndefined()
+  })
+
+  it('envia Xcoop a partir da cooperativa do login', async () => {
+    storeMock.accessToken = 'acesso-1'
+    storeMock.xCooperativas = [{ value: 'coop1', label: 'Coop 1' }]
+    let capturado
+
+    api.defaults.adapter = async (config) => {
+      capturado = config
+      return okResponse(config)
+    }
+
+    await api.get('/protegido')
+
+    expect(capturado.headers.Xcoop).toBe('coop1')
+  })
+
+  it('prioriza a cooperativa selecionada no dashboard', async () => {
+    storeMock.accessToken = 'acesso-1'
+    storeMock.xCooperativas = [{ value: 'coop1', label: 'Coop 1' }]
+    dashboardMock.cooperativa = 'coop2'
+    let capturado
+
+    api.defaults.adapter = async (config) => {
+      capturado = config
+      return okResponse(config)
+    }
+
+    await api.get('/protegido')
+
+    expect(capturado.headers.Xcoop).toBe('coop2')
   })
 
   it('em 401 renova o token e refaz a requisição com o novo accessToken', async () => {
