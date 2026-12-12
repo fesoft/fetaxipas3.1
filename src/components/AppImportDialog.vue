@@ -273,6 +273,8 @@ export default defineComponent({
         this.id = res.length > 0 ? data.resultado[0]['ID'] : 0;
         this.data = res.length > 0 ? JSON.parse(res[0]['IMPORT_COLUMNS']) : clone(this.objFields);
       }
+    }).catch(() => {
+      // Leiaute é opcional: o import continua com os campos do formulário.
     });
   }
 });

@@ -1,5 +1,6 @@
 import _ from 'lodash'
 import { clone } from '@/modules/utils'
+import { notifyApiError } from '@/modules/api-error'
 
 export const formMixin = {
   props: {
@@ -145,6 +146,10 @@ export const formMixin = {
           this.disable = false;
         }
       })
+      .catch((error) => {
+        this.disable = false;
+        notifyApiError(this, error)
+      })
     },
     update () {
       let id = this.form[this.primaryKey];
@@ -190,14 +195,10 @@ export const formMixin = {
           this.disable = false;
         }
       })
-      /*.catch(({data}) => {
-      this.disable = false;
-      this.$q.notify({
-      message: 'Erro desconhecido',
-      type: 'negative'
-    })
-  })
-  */
+      .catch((error) => {
+        this.disable = false;
+        notifyApiError(this, error)
+      })
 },
 objFields(){
   let fields = []
@@ -275,6 +276,12 @@ save() {
 getRecord() {
   let id = this.id || this.$route.params.id;
   return this.$api.get(`${this.module}/${id}`)
+    .catch((error) => {
+      // Formulario continua utilizavel: mostra a mensagem e devolve um
+      // resultado vazio para os chamadores que nao tratam o erro.
+      notifyApiError(this, error)
+      return { data: { success: false, resultado: {}, msg: error.apiMessage } }
+    })
 },
 showGrid () {
   return this.form[this.primaryKey] ? true : false

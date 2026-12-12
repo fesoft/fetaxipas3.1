@@ -325,6 +325,7 @@ v-model:pagination="serverPagination"
 
 <script>
 import { defineComponent } from 'vue'
+import { notifyApiError } from '@/modules/api-error'
 import AppCrudExpand from '@/components/AppCrudExpand.vue'
 import AppCrudItem from '@/components/AppCrudItem.vue'
 import AppFormSection from '@/components/AppFormSection.vue'
@@ -501,6 +502,7 @@ export default defineComponent({
               this.$q.notify({type: 'negative', timeout: 10000, message: data.msg})
             }
           })
+          .catch((error) => notifyApiError(this, error))
         } else {
           this.$q.notify({type: 'negative', timeout: 10000, message: data.msg})
         }
@@ -533,6 +535,11 @@ export default defineComponent({
             icon: 'cancel'
           })
         }
+      })
+      .catch((error) => {
+        this.lockedAction = false;
+        this.loading = false;
+        notifyApiError(this, error)
       })
     },
     showExpandButton(row){

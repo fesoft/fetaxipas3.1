@@ -1,3 +1,5 @@
+import { notifyApiError } from '@/modules/api-error'
+
 export const layoutMixin = {
   methods: {
     saveLayout (table, importColums) {
@@ -12,6 +14,7 @@ export const layoutMixin = {
           this.$q.notify({type: 'negative', message: data.msg})
         }
       })
+      .catch((error) => notifyApiError(this, error))
     },
     getLayout (table) {
       let params ={

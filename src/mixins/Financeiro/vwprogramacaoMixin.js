@@ -1,4 +1,5 @@
 import { clone } from '@/modules/utils'
+import { notifyApiError } from '@/modules/api-error'
 import { useAuthStore } from '@/stores/auth-store'
 import { useDashboardStore } from '@/stores/dashboard-store'
 import { date } from 'quasar'
@@ -57,6 +58,10 @@ export const  vwprogramacaoMixin = {
             this.$q.notify({type: 'negative', message: data.msg})
           }
         })
+        .catch((error) => {
+          this.disable = false
+          notifyApiError(this, error, 'Erro ao salvar a programação.')
+        })
       }
     },
     disableField (campo) {
@@ -87,6 +92,7 @@ export const  vwprogramacaoMixin = {
           this.$q.notify({type: 'negative', message: data.msg})
         }
       })
+      .catch((error) => notifyApiError(this, error, 'Erro ao enviar mensagem.'))
     },
     onBeforeSave(form){
       form.STATUS = 'I'
@@ -217,6 +223,7 @@ export const  vwprogramacaoMixin = {
       this.formOld = clone(this.form);
     })
     .catch(error => {
+      notifyApiError(this, error)
     })
   }
 }

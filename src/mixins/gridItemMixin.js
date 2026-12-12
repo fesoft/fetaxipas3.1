@@ -1,5 +1,6 @@
 import AppImportDialog from '@/components/AppImportDialog.vue'
 import { openODS } from '@/modules/utils'
+import { notifyApiError } from '@/modules/api-error'
 
 export const gridItemMixin = {
   data: () => ({
@@ -58,6 +59,7 @@ export const gridItemMixin = {
           this.$q.notify({type: 'negative', message: data.msg})
         }
       })
+      .catch((error) => notifyApiError(this, error))
     },
     colSort(params) {
       this.serverPagination.sortBy = params.field
@@ -171,6 +173,7 @@ export const gridItemMixin = {
                 this.$q.notify({type: 'negative', message: data.msg})
               }
             })
+            .catch((error) => notifyApiError(this, error))
           })
         } else {
           this.$q.dialog({

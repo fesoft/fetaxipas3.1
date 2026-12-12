@@ -1,4 +1,5 @@
 <script>
+import { notifyApiError } from '@/modules/api-error'
 import { defineComponent } from 'vue'
 import AppForm from '@/components/AppForm.vue'
 import { date } from 'quasar'
@@ -64,6 +65,10 @@ export default defineComponent({
             this.$q.notify({type: 'negative', message: data.msg});
             this.disable = false;
           }
+        })
+        .catch((error) => {
+          this.disable = false;
+          notifyApiError(this, error)
         })
       }
     },

@@ -1,5 +1,6 @@
 import _ from 'lodash'
 import { clone } from '@/modules/utils'
+import { notifyApiError } from '@/modules/api-error'
 
 export const gridMixin = {
   data: () => ({
@@ -53,6 +54,7 @@ export const gridMixin = {
           this.$q.notify({type: 'negative', message: data.msg})
         }
       })
+      .catch((error) => notifyApiError(this, error))
     },
     colSort(params) {
       this.serverPagination.sortBy = params.field;
@@ -157,6 +159,10 @@ export const gridMixin = {
             this.$q.notify({type: 'negative', message: data.msg})
           }
         })
+        .catch((error) => {
+          this.lockedAction = false;
+          notifyApiError(this, error)
+        })
       })
     },
     getData(value) {
@@ -175,6 +181,7 @@ export const gridMixin = {
       })
       .catch(error => {
         this.loading = false
+        notifyApiError(this, error)
       })
     },
     objFields(){
@@ -202,6 +209,7 @@ export const gridMixin = {
       })
       .catch(error =>{
         this.loading = false;
+        notifyApiError(this, error)
       });
     },
     request ({ pagination, filter, search, saida}) {

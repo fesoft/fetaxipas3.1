@@ -2,6 +2,7 @@ import { defineBoot } from '#q-app'
 import axios from 'axios'
 import { useAuthStore } from '@/stores/auth-store'
 import { createAuthRefresh, isSessionInvalid, REFRESH_TIMEOUT_MS } from '@/modules/auth-refresh'
+import { getApiErrorMessage } from '@/modules/api-error'
 
 
 // Configuração base da API
@@ -75,6 +76,9 @@ const forceLogout = () => {
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
+    // Mensagem amigável padronizada (a API responde { success, msg }).
+    error.apiMessage = getApiErrorMessage(error);
+
     const originalRequest = error.config;
     if (error.response?.status !== 401 || !originalRequest || originalRequest._retry) {
       return Promise.reject(error);
@@ -103,5 +107,15 @@ export default defineBoot(({ app, router }) => {
   app.config.globalProperties.$api = api;
   app.config.globalProperties.$apiLogin = apiLogin;
 });
+
+// Erros de login/cadastro seguem o mesmo formato, mas não passam pela
+// renovação de sessão do `api`.
+apiLogin.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    error.apiMessage = getApiErrorMessage(error);
+    return Promise.reject(error);
+  }
+);
 
 export { api, apiLogin };

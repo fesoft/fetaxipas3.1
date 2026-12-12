@@ -1,4 +1,5 @@
 import { storage } from '@/modules/utils'
+import { notifyApiError } from '@/modules/api-error'
 
 export const vwprogliberadaMixin = {
   data: () => {
@@ -278,6 +279,7 @@ export const vwprogliberadaMixin = {
           this.$q.notify({type: 'negative', message: data.msg})
         }
       })
+      .catch((error) => notifyApiError(this, error))
     },
     finalizarProg(){
       if(this.form.PROGRAMACAO_ID){

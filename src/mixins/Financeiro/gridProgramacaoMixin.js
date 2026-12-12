@@ -1,3 +1,4 @@
+import { notifyApiError } from '@/modules/api-error'
 import { openPDF } from '@/modules/utils'
 
 export const gridProgramacaoMixin = {
@@ -56,6 +57,7 @@ export const gridProgramacaoMixin = {
               this.$q.notify({type: 'negative', message: data.msg})
             }
           })
+          .catch((error) => notifyApiError(this, error))
         })
       } else {
         this.$q.notify({
@@ -75,6 +77,10 @@ export const gridProgramacaoMixin = {
           this.$q.notify({type: 'negative', message: data.msg})
         }
       })
+      .catch((error) => {
+        this.lockedAction = false;
+        notifyApiError(this, error)
+      })
     },
     enviarMsgProgLiberada (id) {
       this.$api.put(`/programacao/notificar/${id}`)
@@ -90,6 +96,7 @@ export const gridProgramacaoMixin = {
           this.$q.notify({type: 'negative', message: data.msg})
         }
       })
+      .catch((error) => notifyApiError(this, error))
     },
     retorno (item) {
       if(!item.DATA_RETORNO) {
@@ -124,6 +131,10 @@ export const gridProgramacaoMixin = {
             }else {
               this.$q.notify({type: 'negative', message: data.msg})
             }
+          })
+          .catch((error) => {
+            this.lockedAction = false;
+            notifyApiError(this, error)
           })
         })
       }
@@ -160,6 +171,10 @@ export const gridProgramacaoMixin = {
           }else {
             this.$q.notify({type: 'negative', message: data.msg})
           }
+        })
+        .catch((error) => {
+          this.lockedAction = false;
+          notifyApiError(this, error)
         })
       })
     },

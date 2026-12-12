@@ -1,4 +1,5 @@
 import { clone } from '@/modules/utils'
+import { notifyApiError } from '@/modules/api-error'
 
 export const  passageiroMixin = {
   data: () => {
@@ -16,6 +17,7 @@ export const  passageiroMixin = {
         this.form = data.resultado[0] || [];
         this.formOld = clone(this.form);
       })
+      .catch((error) => notifyApiError(this, error))
     },
   },
   mounted () {
@@ -23,9 +25,9 @@ export const  passageiroMixin = {
     this.getPassageiro()
     this.getCentroCusto().then(({data}) => {
       this.options['CENTRO_CUSTO_ID'] = data.resultado || [];
-    })
+    }).catch((error) => notifyApiError(this, error))
     this.getArea().then(({data}) => {
       this.options['AREA_ID'] = data.resultado || [];
-    })
+    }).catch((error) => notifyApiError(this, error))
   }
 }

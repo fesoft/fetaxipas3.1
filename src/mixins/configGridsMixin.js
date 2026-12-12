@@ -1,3 +1,5 @@
+import { notifyApiError } from '@/modules/api-error'
+
 import { storage } from '@/modules/utils'
 
 export const configGridsMixin = {
@@ -14,6 +16,7 @@ export const configGridsMixin = {
           this.$q.notify({type: 'negative', message: data.msg})
         }
       })
+      .catch((error) => notifyApiError(this, error))
     },
     getConfigGrids () {
       let id = storage.getItem('fp_user').id

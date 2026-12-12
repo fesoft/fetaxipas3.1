@@ -37,6 +37,7 @@
 </template>
 
 <script>
+import { notifyApiError } from '@/modules/api-error'
 import { defineComponent, ref } from 'vue'
 import { verificarForcaSenha, storage } from '@/modules/utils'
 import AppInput from '@/components/AppInput.vue'
@@ -99,6 +100,7 @@ export default defineComponent({
             })
           }
         })
+        .catch((error) => notifyApiError(this, error, 'Erro ao alterar a senha.'))
       } else {
         this.$q.notify({
           message: 'Digite uma senha forte!',

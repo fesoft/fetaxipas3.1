@@ -1,5 +1,6 @@
 <script>
 import { defineComponent, markRaw } from 'vue'
+import { notifyApiError } from '@/modules/api-error'
 import AppCrud from '@/components/AppCrud.vue'
 import AppGridDialog from '@/components/AppGridDialog.vue'
 import AppSelect from '@/components/AppSelect.vue'
@@ -88,7 +89,8 @@ export default defineComponent({
 
           const passengers = embarque || [];
           this.showMap(pickupCoords, desembCoords, dropoffCoords, routePoints, passengers, legendData);
-        });
+        })
+        .catch((error) => notifyApiError(this, error));
     },
     mapaRotaViagemEmAndamento() {
       let selected = this.selected[0]
@@ -108,7 +110,8 @@ export default defineComponent({
 
           const passengers = embarque || [];
           this.showMap(pickupCoords, desembCoords, dropoffCoords, routePoints, passengers, legendData);
-        });
+        })
+        .catch((error) => notifyApiError(this, error));
     },
     showMap(pickupCoords, desembCoords, dropoffCoords, routePoints, passengers, legendData) {
 
@@ -185,6 +188,7 @@ export default defineComponent({
           this.$q.notify({type: 'negative', message: data.msg})
         }
       })
+      .catch((error) => notifyApiError(this, error))
     },
     editOrView(action, id) {
       let now = new Date()
@@ -271,6 +275,7 @@ export default defineComponent({
               this.$q.notify({type: 'negative', message: data.msg})
             }
           })
+          .catch((error) => notifyApiError(this, error))
         })
       }
     },

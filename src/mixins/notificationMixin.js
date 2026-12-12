@@ -152,13 +152,13 @@ export const notificationMixin = {
       };
       switch (method) {
         case 'POST':
-        return this.$api.post(`/auth_notify`, body).then(() => subscription);
+        return this.$api.post(`/auth_notify`, body).then(() => subscription).catch(() => subscription);
         break;
         case 'PUT':
-        return this.$api.put(`/auth_notify/${endpoint}`, body).then(() => subscription);
+        return this.$api.put(`/auth_notify/${endpoint}`, body).then(() => subscription).catch(() => subscription);
         break;
         case 'DELETE':
-        return this.$api.delete(`/auth_notify/1`, body).then(() => subscription);
+        return this.$api.delete(`/auth_notify/1`, body).then(() => subscription).catch(() => subscription);
         break;
       }
     }
