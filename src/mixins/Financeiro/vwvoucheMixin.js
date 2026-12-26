@@ -462,11 +462,11 @@ export const  vwvoucheMixin = {
         if(flag || (this.numeroVoucher !== this.form.NUMERO)) {
           this.aFields[0].fields[3].isValid = true;
           this.aFields[0].fields[3].errorMessage = '';
-          let criterio = !this.form.VOUCHE_ID ? `NUMERO=${this.form.NUMERO}` : `NUMERO=${this.form.NUMERO} AND VOUCHE_ID <> ${this.form.VOUCHE_ID}`;
-          let params ={_select:'COUNT(NUMERO) AS CONT',_criterio: criterio};
-          this.$api.get(`/vouche`, {params})
+          let params = { numero: this.form.NUMERO };
+          if (this.form.VOUCHE_ID) params.vouche_id = this.form.VOUCHE_ID;
+          this.$api.get('/options/voucher_existe', { params })
           .then(({data}) => {
-            if(data.resultado[0]['CONT'] > 0){
+            if(data.resultado && data.resultado.existe){
               this.numeroVoucher = this.form.NUMERO;
               this.$refs.NUMERO[0].$refs.input.focus()
               this.aFields[0].fields[3].autofocus = true;

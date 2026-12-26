@@ -9,16 +9,9 @@ export const  empresaMixin = {
   },
   methods: {
     getParametros() {
-      let select = this.objFields().reduce((acc, cur, i) => {
-        acc[i] = cur.name;
-        return acc;
-      }, []).join(',');
-      let params = {
-        _select: select
-      };
-      this.$api.get('/empresa', {params})
+      this.$api.get('/options/empresa_config')
       .then(({data}) => {
-        this.form = data.resultado[0] || [];
+        this.form = data.resultado || {};
         this.formOld = clone(this.form);
       })
     },

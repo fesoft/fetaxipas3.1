@@ -6,7 +6,7 @@ export const  vwtabelaprecoMixin = {
   },
   methods: {
     getTabelapreco() {
-      this.$api.get('/tabela_preco')
+      this.$api.get('/options/tabela_preco')
       .then(({data}) => {
         this.form = data.resultado || {};
       })

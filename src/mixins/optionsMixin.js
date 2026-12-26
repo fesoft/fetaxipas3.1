@@ -5,147 +5,71 @@ export const optionsMixin = {
     }
   },
   methods: {
-    getTabPreco(clienteId) {
-      if(cliente_id){
-        let params ={
-          _criterio: `TABELA_PRECO = (SELECT TABELA_PRECO_ID FROM CLIENTE WHERE CLIENTE_ID=${clienteId})`
-        };
-        return this.$api.get('/tabela_preco', {params})
-      }
+    // -----------------------------------------------------------------------
+    // Opções consultadas via OptionsController (sem _select/_criterio no front)
+    // -----------------------------------------------------------------------
+    getEmpresa () {
+      return this.$api.get('/options/empresa')
     },
     getParametros () {
       return this.$api.get('/empresa')
     },
-    getEmpresa () {
-      let params = {
-        _select: 'COD_INTERNO_OBRIGATORIO, USA_CR, USA_MOTIVO, USA_ROTEIRO'
-      };
-      return this.$api.get(`/empresa_params`, {params})
-    },
     getClienteVoucher () {
-        return this.$api.get(`/cliente_options_voucher`)
+      return this.$api.get('/cliente_options_voucher')
     },
     getTabelaPreco () {
-      let params ={
-        _select: 'tabela_preco as "value", descricao as "label"',
-        sort: 'descricao',
-        dir: 'asc',
-      };
-      return this.$api.get(`/tabela_preco`, {params})
+      return this.$api.get('/options/tabela_preco')
+    },
+    getTabPreco () {
+      return this.getTabelaPreco()
     },
     getCooperado () {
-      let params ={
-        _select: 'cooperado_id "value", nome "label"',
-        sort: 'nome',
-        dir: 'asc',
-        _criterio:" data_afastamento is null"
-      };
-      return this.$api.get(`/cooperado`, {params})
+      return this.$api.get('/options/cooperado')
     },
     getCooperadoRel () {
-      let params ={
-        _select: 'cooperado_id "value", nome "label"',
-        sort: 'nome',
-        dir: 'asc'
-      };
-      return this.$api.get(`/cooperado`, {params})
+      return this.$api.get('/options/cooperado_rel')
     },
-    getVwRoteiro () {
-      if(clienteId){
-        let params ={
-          _select: 'roteiro_id as "value", descricao as "label", VALOR, VALOR_ADIC_VIA',
-          sort: 'descricao',
-          dir: 'asc',
-        };
-        return this.$api.get(`/vw_roteiro`, {params})
-      }
+    getVwRoteiro (clienteId) {
+      return this.$api.get('/options/vw_roteiro', {
+        params: clienteId ? { cliente_id: clienteId } : {},
+      })
     },
     getRoteiro () {
-      let params ={
-        _select: 'roteiro_id as "value", descricao as "label"',
-        sort: 'descricao',
-        dir: 'asc',
-      };
-      return this.$api.get(`/roteiro`, {params})
-    },  
+      return this.$api.get('/options/roteiro')
+    },
     getArea () {
-      let params ={
-          _select: 'id as "value", nome as "label"',
-          sort: 'nome',
-          dir: 'asc',
-      };
-      return this.$api.get(`/area`, {params})
+      return this.$api.get('/options/area')
     },
     getMotivo () {
-      let params ={
-          _select: 'motivo_id as "value", descricao as "label"',
-          sort: 'descricao',
-          dir: 'asc',
-      };
-      return this.$api.get(`/motivo`, {params})
+      return this.$api.get('/options/motivo')
     },
-    getCentroCusto () {
-      let params ={
-          _select: 'centro_custo_id as "value", descricao as "label"',
-          sort: 'descricao',
-          dir: 'asc',
-        };
-        return this.$api.get(`/centro_custo`, {params})
+    getCentroCusto (areaId) {
+      return this.$api.get('/options/centro_custo', {
+        params: areaId ? { area_id: areaId } : {},
+      })
     },
     getCentroCustoRel (params) {
-      return this.$api.get(`/cliente_options_centrocusto`, {params})
+      return this.$api.get('/cliente_options_centrocusto', { params })
     },
     getCrCliente () {
-      let params ={
-          _select: 'CENTRO_CUSTO_ID as "value", nome as "label"',
-          sort: 'nome',
-          dir: 'asc',
-        };
-        return this.$api.get(`/centrocusto`, {params})
+      return this.$api.get('/options/cr_cliente')
     },
-    getPassageiro (criterio) {
-    let params ={
-        _select: 'passageiro_id as "value", nome as "label", CENTRO_CUSTO_ID AS CR_CLIENTE_ID, CELULAR, TELEGRAM,EMAIL, END_COMPLETO',
-        sort: 'nome',
-        dir: 'asc',
-      };
-      return this.$api.get(`/passageiro`, {params})
+    getPassageiro (origem) {
+      return this.$api.get('/options/passageiro', {
+        params: origem ? { origem } : {},
+      })
     },
-    getMunicipio() {
-      let params = {
-        _select: 'MUNICIPIO_ID AS "value", NOME as "label"',
-        sort: 'nome',
-        dir: 'asc',
-      };
-      return this.$api.get('/municipio', {params})
+    getMunicipio () {
+      return this.$api.get('/options/municipio')
     },
-    getSegGrupo() {
-      let params = {
-        _select: 'GRUPO_ID AS "value", DESCRICAO as "label"',
-        _type: 'auth',
-        sort: 'descricao',
-        dir: 'asc',
-      };
-      return this.$api.get('/seg_grupo', {params})
+    getSegGrupo (tipo) {
+      return this.$api.get(`/options/seg_grupo/${tipo}`)
     },
-    getRelatorio(grupo) {
-      let params = {
-        _select: 'CODIGO_REL AS "value", TITULO_REL as "label"',
-        _criterio: `GRUPO='${grupo}'`,
-        _type: 'auth',
-        sort: 'ordem',
-        dir: 'asc',
-      };
-      return this.$api.get('/dic_rel', {params})
+    getRelatorio (grupo) {
+      return this.$api.get(`/options/relatorio/${grupo}`)
     },
-    getCreatedBy(grupo) {
-      let params = {
-        _select: 'DISTINCT CREATED_BY AS "value", CREATED_BY as "label"',
-        _criterio: 'CREATED_BY IS NOT NULL',
-        sort: 'CREATED_BY',
-        dir: 'asc',
-      };
-      return this.$api.get('/vouche', {params})
+    getCreatedBy () {
+      return this.$api.get('/options/created_by')
     },
   }
 }

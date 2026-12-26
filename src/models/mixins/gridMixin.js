@@ -205,7 +205,6 @@ export const gridMixin = {
       });
     },
     request ({ pagination, filter, search, saida}) {
-      let aSelect = [];
       let searchFields = [];
       let limit = pagination.rowsPerPage;
       let start = (pagination.page * limit) - limit;
@@ -216,29 +215,26 @@ export const gridMixin = {
       if(saida == 'ODS'){
         limit = 100000;
         start = 0;
-        //select = this.visibleColumns.join(',');
-        this.grid.columns.forEach((value, index, array) => {
-          aSelect = Array.prototype.concat(aSelect, value.name + ' as "' + value.label.substring(0,30) + '"')
-        })
       };
 
       let dir = pagination.descending ? 'DESC' : 'ASC';
-      let _criterio = this.fk ? `${this.grid.foreignKey} = ${this.fk}` : '';
       let filtro = {};
       Object.keys(filter).forEach((item, i) => {
         if(!_.isEmpty(filter[item])) filtro[item] = filter[item]
       });
+      if (this.fk && this.grid.foreignKey) {
+        const fkField = Array.isArray(this.grid.foreignKey) ? this.grid.foreignKey[0] : this.grid.foreignKey;
+        filtro[fkField] = { eq: this.fk };
+      }
       let params = {
         page: pagination.page,
         sort: pagination.sortBy,
         dir,
         start,
         limit,
-        filter: filtro,
-        _criterio,
+        filter: JSON.stringify(filtro),
         search,
         searchFields,
-        _select: aSelect.length > 0 ? aSelect.join(',') : '*',
         _totalizar: totalizar,
         saida
       }

@@ -1,5 +1,3 @@
-import { storage } from '@/modules/utils'
-
 export const configGridsMixin = {
   methods: {
     saveConfigGrids () {
@@ -16,14 +14,7 @@ export const configGridsMixin = {
       })
     },
     getConfigGrids () {
-      let id = storage.getItem('fp_user').id
-      let params ={
-        _select: 'VISIBLE_COLUMNS',
-        _criterio: `TABLE_NAME = '${this.grid.table}' AND USUARIO_ID= ${id}`,
-
-      };
-      if (id)
-      return this.$api.get(`/config_grids`, {params})
+      return this.$api.get(`/options/config_grids/${this.grid.table}`)
     },
   }
 }

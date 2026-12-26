@@ -20,10 +20,7 @@ export const  relpMixin = {
   },
   methods: {
     getRelatorioP() {
-      let params = {
-        _select: 'P_REL_ID AS "value", TITULO as "label", TABELA'
-      }
-      return this.$api.get('/p_rel', {params})
+      return this.$api.get('/options/p_rel')
     },
     formInput(field, val){
     },

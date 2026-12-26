@@ -17,11 +17,7 @@ export const layoutMixin = {
       .catch((error) => notifyApiError(this, error))
     },
     getLayout (table) {
-      let params ={
-        _select: 'IMPORT_COLUMNS',
-        TABLE_NAME: table,
-      };
-      return this.$api.get(`/layout`, {params})
+      return this.$api.get(`/options/layout/${table}`)
     },
   }
 }

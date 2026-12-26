@@ -19,8 +19,7 @@ export default defineComponent({
     formInput(field, val){
       if(field == 'AREA_ID') {
         let id = this.$route.params.id
-        let criterio =  `AREA_ID = ${val}`
-        this.getCentroCustoPA(id, criterio).then(({data}) => {
+        this.getCentroCustoPA(id, val).then(({data}) => {
           this.options['CENTRO_CUSTO_ID'] = data.resultado || [];
         })
       }
@@ -31,10 +30,9 @@ export default defineComponent({
     getAreaPA(id) {
       return this.$apiLogin.get(`/55TZMvT3xvzzHYfPbQSoOFIHtJRslMkRdf0QLP87X1Wr9OLu1909XEc9xNGQCeFf/${id}`)
     },
-    getCentroCustoPA (id, criterio) {
-      let params = {
-        _criterio: criterio
-      }
+    getCentroCustoPA (id, areaId) {
+      let params = {};
+      if (areaId) params.area_id = areaId;
       return this.$apiLogin.get(`/50GenrQoc0QyYpvJW65MaDO5DqKzPnWxXbP0FZvxnsuIBUjvnBSTLxi0zuKe7aEc/${id}`, {params})
     },
     create () {

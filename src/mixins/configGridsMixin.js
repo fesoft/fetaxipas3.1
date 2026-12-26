@@ -1,5 +1,4 @@
 import { notifyApiError } from '@/modules/api-error'
-import { useAuthStore } from '@/stores/auth-store'
 
 export const configGridsMixin = {
   methods: {
@@ -18,13 +17,7 @@ export const configGridsMixin = {
       .catch((error) => notifyApiError(this, error))
     },
     getConfigGrids () {
-      const id = useAuthStore().user?.id
-      let params ={
-        _select: 'VISIBLE_COLUMNS',
-        TABLE_NAME: this.grid.table,
-      };
-      if (id)
-      return this.$api.get(`/config_grids`, {params})
+      return this.$api.get(`/options/config_grids/${this.grid.table}`)
     },
   }
 }

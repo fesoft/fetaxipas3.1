@@ -521,7 +521,15 @@ export default defineComponent({
         this.loading = false;
         if(data.success){
           if(data.resultado.length > 0){
-            openODS(data.resultado, data.titulo)
+            const columns = this.grid.columns.filter(col => col.field && col.name)
+            const rows = data.resultado.map(row => {
+              const mapped = {}
+              columns.forEach(col => {
+                mapped[col.label || col.field] = row[col.field] !== undefined ? row[col.field] : row[col.name]
+              })
+              return mapped
+            })
+            openODS(rows, data.titulo)
           } else {
             this.$q.notify({
               message: 'Sem dados para exportar',
