@@ -1,6 +1,6 @@
 {
   "name": "fetaxi-passageiro",
-  "version": "3.1.0",
+  "version": "4.0.1",
   "description": "App fetaxi passageiro",
   "productName": "FETAXI - PASSAGEIRO",
   "author": "Fernando Couto <jfscouto@gmail.com>",
@@ -10,7 +10,11 @@
     "build": "quasar build",
     "build:pwa": "quasar build -m pwa",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "release": "node scripts/build-pwa.js",
+    "release:minor": "node scripts/build-pwa.js minor",
+    "release:major": "node scripts/build-pwa.js major",
+    "release:dry": "node scripts/build-pwa.js --dry"
   },
   "dependencies": {
     "@quasar/cli": "^5.0.10",
